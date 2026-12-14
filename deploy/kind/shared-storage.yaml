@@ -1,0 +1,78 @@
+# Simulated shared storage for checkpoints.
+# Both kind workers mount the same host directory at /nexus-shared
+# (see cluster.yaml.tmpl), so a hostPath volume on either worker sees the
+# same files. One static PersistentVolume per tenant, bound to a PVC named
+# nexus-checkpoints in that tenant's Namespace. The controller mounts it with
+# subPath <aijob-name>.
+#
+# Not a real network filesystem: there is no locking and no durability beyond
+# the host disk. The README labels it "simulated shared storage".
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nexus-shared
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: Immediate
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nexus-checkpoints-research-a
+spec:
+  storageClassName: nexus-shared
+  capacity: {storage: 5Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath: {path: /nexus-shared/tenant-research-a, type: DirectoryOrCreate}
+  claimRef: {namespace: tenant-research-a, name: nexus-checkpoints}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nexus-checkpoints-research-b
+spec:
+  storageClassName: nexus-shared
+  capacity: {storage: 5Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath: {path: /nexus-shared/tenant-research-b, type: DirectoryOrCreate}
+  claimRef: {namespace: tenant-research-b, name: nexus-checkpoints}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nexus-checkpoints-research-c
+spec:
+  storageClassName: nexus-shared
+  capacity: {storage: 5Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath: {path: /nexus-shared/tenant-research-c, type: DirectoryOrCreate}
+  claimRef: {namespace: tenant-research-c, name: nexus-checkpoints}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: nexus-checkpoints, namespace: tenant-research-a}
+spec:
+  storageClassName: nexus-shared
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 5Gi}}
+  volumeName: nexus-checkpoints-research-a
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: nexus-checkpoints, namespace: tenant-research-b}
+spec:
+  storageClassName: nexus-shared
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 5Gi}}
+  volumeName: nexus-checkpoints-research-b
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: nexus-checkpoints, namespace: tenant-research-c}
+spec:
+  storageClassName: nexus-shared
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 5Gi}}
+  volumeName: nexus-checkpoints-research-c

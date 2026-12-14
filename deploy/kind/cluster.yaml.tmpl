@@ -1,0 +1,40 @@
+# kind cluster for NexusCompute: 1 control-plane + 2 workers.
+# Rendered by hack/dev-up.sh, which replaces __SHARED_DIR__ with a host
+# directory. That SAME directory is mounted into both workers at
+# /nexus-shared, so a checkpoint written on one worker is readable on the
+# other after node loss. This is simulated shared storage, not a network
+# filesystem; the README says so.
+#
+# The node image is pinned by digest (kind v0.33.0 default, Kubernetes 1.37.0)
+# to match k8s.io/client-go v0.37 in go.mod.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: nexus
+# Docker Desktop's WSL2 kernel (5.15.x) on the dev laptop runs cgroup v1, and
+# kubelet >= 1.35 refuses cgroup v1 unless failCgroupV1 is false. Without this
+# patch kubeadm times out because the kubelet never starts (seen 13 Dec 2026).
+# The better long-term fix is cgroup v2 in WSL (kernelCommandLine =
+# cgroup_no_v1=all in .wslconfig); `nexusctl doctor` reports the cgroup version.
+kubeadmConfigPatches:
+  - |
+    kind: KubeletConfiguration
+    failCgroupV1: false
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    labels:
+      compute.karthik0000007.github.io/pool: system
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    labels:
+      compute.karthik0000007.github.io/pool: gpu-a
+    extraMounts:
+      - hostPath: __SHARED_DIR__
+        containerPath: /nexus-shared
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    labels:
+      compute.karthik0000007.github.io/pool: gpu-b
+    extraMounts:
+      - hostPath: __SHARED_DIR__
+        containerPath: /nexus-shared

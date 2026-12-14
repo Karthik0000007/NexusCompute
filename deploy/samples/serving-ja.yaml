@@ -1,0 +1,20 @@
+# Workload C: the Japanese topic classifier as an HTTP service.
+#   nexusctl submit -f deploy/samples/serving-ja.yaml
+#   kubectl -n tenant-research-b run curl --rm -i --restart=Never --image=busybox:1.37 -- \
+#     wget -qO- --header 'Content-Type: application/json' \
+#     --post-data '{"text":"午後から雨が降るでしょう"}' http://classify-ja-api-serve:8000/classify
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: classify-ja-api
+  namespace: tenant-research-b
+spec:
+  workloadType: OnlineInference
+  image: nexus-ja:dev
+  command: ["python", "serve.py"]
+  resources:
+    cpu: 200m
+    memory: 256Mi
+  serving:
+    port: 8000
+    replicas: 1

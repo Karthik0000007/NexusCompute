@@ -1,0 +1,35 @@
+# Workload A: small CNN on a 5,000-image CIFAR-10 subset, CPU only, with a
+# checkpoint after every epoch. Needs: make workload-images
+#   nexusctl submit -f deploy/samples/training.yaml
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: train-cnn
+  namespace: tenant-research-a
+spec:
+  workloadType: Training
+  image: nexus-train:dev
+  command: ["python", "train.py"]
+  env:
+  - name: EPOCHS
+    value: "5"
+  - name: THREADS
+    value: "1"
+  resources:
+    cpu: "1"
+    memory: 1Gi
+    accelerator:
+      kind: simulated
+      count: 1
+  checkpoint:
+    enabled: true
+  scheduling:
+    maxRetries: 3
+  experiment:
+    name: cnn-cifar10-subset
+    model: small-cnn
+    dataset: cifar10-subset-5k
+    config:
+      epochs: "5"
+      batch_size: "64"
+      lr: "0.01"

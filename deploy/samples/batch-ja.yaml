@@ -1,0 +1,20 @@
+# Workload B: classify 20 Japanese sentences by topic and log the results
+# in Japanese. Needs: make workload-images
+#   nexusctl submit -f deploy/samples/batch-ja.yaml
+#   nexusctl logs classify-ja -n tenant-research-b
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: classify-ja
+  namespace: tenant-research-b
+spec:
+  workloadType: BatchInference
+  image: nexus-ja:dev
+  command: ["python", "batch.py"]
+  resources:
+    cpu: 200m
+    memory: 128Mi
+  experiment:
+    name: ja-topic-batch
+    model: char-bigram-naive-bayes
+    dataset: ja-topics-v1

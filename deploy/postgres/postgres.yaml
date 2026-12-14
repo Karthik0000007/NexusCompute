@@ -1,0 +1,81 @@
+# PostgreSQL for experiment records (ADR-0009), pinned to the control-plane
+# node next to the manager. Data lives in a hostPath directory inside the
+# control-plane node container: it survives Pod restarts, not cluster
+# deletion. The password Secret is created by hack/records-secret.sh.
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-postgres
+  namespace: nexus-system
+spec:
+  selector:
+    app.kubernetes.io/name: nexus-postgres
+  ports:
+  - name: postgres
+    port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-postgres
+  namespace: nexus-system
+  labels:
+    app.kubernetes.io/name: nexus-postgres
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nexus-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nexus-postgres
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        imagePullPolicy: IfNotPresent
+        # Small settings for the 8 GB dev laptop.
+        args: ["-c", "shared_buffers=16MB", "-c", "max_connections=20"]
+        env:
+        - name: POSTGRES_USER
+          value: nexus
+        - name: POSTGRES_DB
+          value: nexus
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: nexus-records
+              key: password
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        ports:
+        - name: postgres
+          containerPort: 5432
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "nexus", "-d", "nexus"]
+          periodSeconds: 5
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        hostPath:
+          path: /var/lib/nexus-postgres
+          type: DirectoryOrCreate

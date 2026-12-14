@@ -1,0 +1,17 @@
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+# envtest binaries and local tool caches
+/.cache/
+# local kind / spike scratch
+/.nexus/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+# CIFAR-10 subset built by workloads/training/prepare_data.py (not redistributed)
+/workloads/training/data/

@@ -1,0 +1,8 @@
+AIJob tenant-research-a/train-cnn（Training）
+フェーズ:     失敗（再試行の上限に到達）
+試行:         2 回目（最大 2 回）
+理由:         2 回の試行がすべて失敗しました。これ以上再試行しません。
+直前の失敗:   試行 2 回目でワークロードがエラー終了しました。nexusctl logs で出力を確認してください。
+試行の履歴:
+  #1 train-cnn-a1: ノード nexus-worker、失敗（NodeLost）、エポック 0 から再開、最終エポック 3
+  #2 train-cnn-a2: ノード nexus-worker2、失敗（PodFailed）、エポック 0 から再開、最終エポック 3

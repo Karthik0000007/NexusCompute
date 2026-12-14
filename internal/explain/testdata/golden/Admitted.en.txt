@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Running
+Attempt:      1 of 4
+Why:          Admitted to node nexus-worker (attempt 1).
+Decided by:   policy fifo at 2026-12-15 10:02:30 UTC (2 min ago)
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, running

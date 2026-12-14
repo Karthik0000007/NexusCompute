@@ -1,0 +1,6 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Cancelled
+Attempt:      1 of 4
+Why:          The job was cancelled by a user.
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, failed (Cancelled)

@@ -1,0 +1,32 @@
+# M3 demo: tenant research-a has a quota of 2 simulated GPUs. Each job asks
+# for 2, so one runs and the other waits with InsufficientQuota.
+#   nexusctl submit -f deploy/samples/demo-quota.yaml
+#   nexusctl get -n tenant-research-a
+#   nexusctl explain sleep-b -n tenant-research-a --lang ja
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: sleep-a
+  namespace: tenant-research-a
+spec:
+  workloadType: Training
+  image: busybox:1.37
+  command: ["sh", "-c", "echo 学習を開始します; sleep 120; echo 完了しました"]
+  resources:
+    accelerator:
+      kind: simulated
+      count: 2
+---
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: sleep-b
+  namespace: tenant-research-a
+spec:
+  workloadType: Training
+  image: busybox:1.37
+  command: ["sh", "-c", "echo 学習を開始します; sleep 120; echo 完了しました"]
+  resources:
+    accelerator:
+      kind: simulated
+      count: 2

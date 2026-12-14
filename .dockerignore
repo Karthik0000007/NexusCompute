@@ -1,0 +1,3 @@
+# Only the cross-compiled manager binary goes into the image.
+*
+!bin/linux/manager

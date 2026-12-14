@@ -1,0 +1,5 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Queued
+Attempt:      1 of 4
+Why:          Waiting: the fifo policy starts jobs in order, and a job ahead of this one is waiting for free resources. Queue position 3.
+Decided by:   policy fifo at 2026-12-15 10:02:30 UTC (2 min ago)

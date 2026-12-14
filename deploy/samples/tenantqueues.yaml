@@ -1,0 +1,35 @@
+# One TenantQueue per tenant (ADR-0007). The tenant's jobs live in the
+# Namespace tenant-<name>, created by hack/dev-up.sh. GPUs are simulated
+# (sim.karthik0000007.github.io/gpu: 4 on nexus-worker, 2 on nexus-worker2).
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: TenantQueue
+metadata:
+  name: research-a
+spec:
+  weight: 1
+  quota:
+    cpu: "4"
+    memory: 8Gi
+    sim.karthik0000007.github.io/gpu: "2"
+---
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: TenantQueue
+metadata:
+  name: research-b
+spec:
+  weight: 2
+  quota:
+    cpu: "4"
+    memory: 8Gi
+    sim.karthik0000007.github.io/gpu: "4"
+---
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: TenantQueue
+metadata:
+  name: research-c
+spec:
+  weight: 1
+  quota:
+    cpu: "2"
+    memory: 4Gi
+    sim.karthik0000007.github.io/gpu: "2"

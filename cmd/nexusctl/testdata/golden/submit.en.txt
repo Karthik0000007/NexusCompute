@@ -1,0 +1,2 @@
+AIJob tenant-research-b/train-cnn created.
+AIJob tenant-research-b/classify-ja created.

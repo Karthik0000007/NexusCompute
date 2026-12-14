@@ -1,0 +1,5 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Queued
+Attempt:      1 of 4
+Why:          Waiting: no node offers the accelerator resource example.com/tpu.
+Decided by:   policy fifo at 2026-12-15 10:02:30 UTC (2 min ago)

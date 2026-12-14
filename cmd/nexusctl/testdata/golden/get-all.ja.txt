@@ -1,0 +1,5 @@
+名前                          種類             フェーズ                               試行   ノード          理由                経過時間
+tenant-research-a/sleep-a     Training         実行中                                 1/4    nexus-worker2   Admitted            3分
+tenant-research-a/sleep-b     Training         待機中                                 1/4    なし            InsufficientQuota   3分
+tenant-research-a/train-old   Training         成功                                   2/2    nexus-worker2   Succeeded           2時間
+tenant-research-b/fresh       BatchInference   コントローラーがまだ処理していません   なし   なし            なし                5秒

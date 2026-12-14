@@ -1,0 +1,6 @@
+AIJob tenant-research-a/train-cnn（Training）
+フェーズ:     失敗
+試行:         1 回目（最大 4 回）
+理由:         試行 1 回目が制限時間を超えました。タイムアウトしたジョブは再試行しません。
+試行の履歴:
+  #1 train-cnn-a1: ノード nexus-worker2、失敗（DeadlineExceeded）、エポック 0 から再開、最終エポック 3

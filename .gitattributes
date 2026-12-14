@@ -1,0 +1,7 @@
+# Normalise everything to LF in the repo and in checkouts, so golden files
+# compare byte-for-byte on Windows (core.autocrlf=true) and Linux CI alike.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.pt binary
+*.npz binary

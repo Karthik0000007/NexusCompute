@@ -1,0 +1,5 @@
+# CPU-only PyTorch from the PyTorch index (the PyPI wheel bundles CUDA and
+# is several GB). numpy comes from the same index.
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0
+numpy

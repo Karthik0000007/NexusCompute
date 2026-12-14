@@ -1,0 +1,4 @@
+# Serving only; the batch job and the classifier need nothing outside the
+# standard library. httpx and pytest are for the tests.
+fastapi==0.136.1
+uvicorn==0.40.0

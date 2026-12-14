@@ -1,0 +1,123 @@
+# The NexusCompute manager: one replica (strategy Recreate, so two managers
+# never run at once), pinned to the control-plane node next to PostgreSQL.
+# The ClusterRole is generated from code markers into rbac.yaml
+# (make manifests).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nexus-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nexus-manager
+  namespace: nexus-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: nexus-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: nexus-manager
+subjects:
+- kind: ServiceAccount
+  name: nexus-manager
+  namespace: nexus-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-manager
+  namespace: nexus-system
+  labels:
+    app.kubernetes.io/name: nexus-manager
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nexus-manager
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nexus-manager
+    spec:
+      serviceAccountName: nexus-manager
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: manager
+        image: nexus-manager:dev
+        # Loaded into kind with `kind load docker-image`; never pulled.
+        imagePullPolicy: Never
+        args:
+        - --policy=fifo
+        - --admission-interval=10s
+        - --records=postgres
+        env:
+        # PostgreSQL connection (libpq variables, read by pgx). The password
+        # Secret is created with a random value by hack/records-secret.sh.
+        - name: PGHOST
+          value: nexus-postgres.nexus-system.svc
+        - name: PGPORT
+          value: "5432"
+        - name: PGUSER
+          value: nexus
+        - name: PGDATABASE
+          value: nexus
+        - name: PGSSLMODE
+          value: disable
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: nexus-records
+              key: password
+        # Fault hooks for failure tests (internal/fault). Empty in normal runs.
+        - name: NEXUS_FAULT
+          value: ""
+        ports:
+        - name: metrics
+          containerPort: 8080
+        - name: probes
+          containerPort: 8081
+        # Generous probes: on the 8 GB dev laptop the whole cluster can
+        # stall for tens of seconds under load (seen on 14 Dec 2026: the
+        # default 1 s timeout restarted a healthy manager). A restart is
+        # safe (FAILURE_MODEL §4) but noisy, so only a minute of failures
+        # triggers one.
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: probes
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: probes
+          periodSeconds: 5
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: 20m
+            memory: 48Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]

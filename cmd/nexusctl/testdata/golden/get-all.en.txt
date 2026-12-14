@@ -1,0 +1,5 @@
+NAME                          TYPE             PHASE                            ATTEMPT   NODE            REASON              AGE
+tenant-research-a/sleep-a     Training         Running                          1/4       nexus-worker2   Admitted            3 min
+tenant-research-a/sleep-b     Training         Queued                           1/4       -               InsufficientQuota   3 min
+tenant-research-a/train-old   Training         Succeeded                        2/2       nexus-worker2   Succeeded           2 h
+tenant-research-b/fresh       BatchInference   Not seen by the controller yet   -         -               -                   5s

@@ -1,0 +1,21 @@
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: train-cnn
+spec:
+  workloadType: Training
+  image: nexus-train:dev
+  experiment:
+    name: cnn-baseline
+  resources:
+    accelerator:
+      kind: simulated
+      count: 1
+---
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: classify-ja
+spec:
+  workloadType: BatchInference
+  image: nexus-batch:dev

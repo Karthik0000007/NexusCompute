@@ -1,0 +1,5 @@
+AIJob tenant-research-a/sleep-b (Training)
+Phase:        Queued
+Attempt:      1 of 4
+Why:          Waiting: the tenant's GPU quota is too small right now (requested 2, still available 0). Queue position 1.
+Decided by:   policy fifo at 2026-12-15 10:02:10 UTC (2 min ago)

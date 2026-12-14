@@ -1,0 +1,2 @@
+AIJob tenant-research-b/train-cnn を作成しました。
+AIJob tenant-research-b/classify-ja を作成しました。

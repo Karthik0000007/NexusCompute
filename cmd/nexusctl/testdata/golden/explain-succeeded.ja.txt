@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-old（Training）
+フェーズ:     成功
+試行:         2 回目（最大 2 回）
+理由:         ジョブは試行 2 回目で正常に終了しました。
+試行の履歴:
+  #1 train-old-a1: ノード nexus-worker、失敗（NodeLost）
+  #2 train-old-a2: ノード nexus-worker2、成功

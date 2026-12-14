@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-old (Training)
+Phase:        Succeeded
+Attempt:      2 of 2
+Why:          The job finished successfully in attempt 2.
+Attempts:
+  #1 train-old-a1: node nexus-worker, failed (NodeLost)
+  #2 train-old-a2: node nexus-worker2, succeeded

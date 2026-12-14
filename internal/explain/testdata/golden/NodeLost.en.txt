@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Waiting to retry
+Attempt:      1 of 4
+Why:          Attempt 1 failed. Retrying at 2026-12-15 10:05:40 UTC (in 40s).
+Last failure: Node nexus-worker stopped responding while attempt 1 was running.
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, failed (NodeLost), resumed from epoch 0, last epoch 3

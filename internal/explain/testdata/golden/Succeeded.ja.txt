@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn（Training）
+フェーズ:     成功
+試行:         2 回目（最大 4 回）
+理由:         ジョブは試行 2 回目で正常に終了しました。
+試行の履歴:
+  #1 train-cnn-a1: ノード nexus-worker、失敗（NodeLost）、エポック 0 から再開、最終エポック 3
+  #2 train-cnn-a2: ノード nexus-worker2、成功、エポック 3 から再開、最終エポック 5

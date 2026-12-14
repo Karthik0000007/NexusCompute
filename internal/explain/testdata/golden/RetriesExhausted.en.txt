@@ -1,0 +1,8 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Failed (retries used up)
+Attempt:      2 of 2
+Why:          All 2 attempts failed. No more retries.
+Last failure: The workload exited with an error in attempt 2. See the output with nexusctl logs.
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, failed (NodeLost), resumed from epoch 0, last epoch 3
+  #2 train-cnn-a2: node nexus-worker2, failed (PodFailed), resumed from epoch 0, last epoch 3

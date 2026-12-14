@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Waiting to retry
+Attempt:      1 of 4
+Why:          Attempt 1 failed. Retrying at 2026-12-15 10:05:40 UTC (in 40s).
+Last failure: The Pod did not start on node nexus-worker within 60 seconds (attempt 1).
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, failed (PlacementRejected), resumed from epoch 0, last epoch 3

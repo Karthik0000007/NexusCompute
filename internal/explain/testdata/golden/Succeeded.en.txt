@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Succeeded
+Attempt:      2 of 4
+Why:          The job finished successfully in attempt 2.
+Attempts:
+  #1 train-cnn-a1: node nexus-worker, failed (NodeLost), resumed from epoch 0, last epoch 3
+  #2 train-cnn-a2: node nexus-worker2, succeeded, resumed from epoch 3, last epoch 5

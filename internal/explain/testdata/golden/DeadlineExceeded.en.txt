@@ -1,0 +1,6 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Failed
+Attempt:      1 of 4
+Why:          Attempt 1 ran longer than its time limit. Jobs that time out are not retried.
+Attempts:
+  #1 train-cnn-a1: node nexus-worker2, failed (DeadlineExceeded), resumed from epoch 0, last epoch 3

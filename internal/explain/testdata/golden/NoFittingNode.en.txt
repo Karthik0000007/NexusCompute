@@ -1,0 +1,5 @@
+AIJob tenant-research-a/train-cnn (Training)
+Phase:        Queued
+Attempt:      1 of 4
+Why:          Waiting: no node has enough free memory (requested 8Gi, most free on any one node 3Gi). Queue position 1.
+Decided by:   policy fifo at 2026-12-15 10:02:30 UTC (2 min ago)

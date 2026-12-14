@@ -1,0 +1,7 @@
+AIJob tenant-research-a/train-cnn（Training）
+フェーズ:     再試行待ち
+試行:         1 回目（最大 4 回）
+理由:         試行 1 回目が失敗しました。2026-12-15 19:05:40 JST（40秒後）に再試行します。
+直前の失敗:   Pod がノード nexus-worker で 60 秒以内に起動しませんでした（試行 1 回目）。
+試行の履歴:
+  #1 train-cnn-a1: ノード nexus-worker、失敗（PlacementRejected）、エポック 0 から再開、最終エポック 3

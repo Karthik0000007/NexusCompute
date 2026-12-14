@@ -1,0 +1,6 @@
+AIJob tenant-research-a/train-cnn（Training）
+フェーズ:     キャンセル済み
+試行:         1 回目（最大 4 回）
+理由:         ジョブはユーザーによってキャンセルされました。
+試行の履歴:
+  #1 train-cnn-a1: ノード nexus-worker、失敗（Cancelled）

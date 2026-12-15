@@ -19,6 +19,25 @@ kubeadmConfigPatches:
   - |
     kind: KubeletConfiguration
     failCgroupV1: false
+  # Leader election is off for the scheduler and controller-manager. With one
+  # control-plane node there is no second instance to hand over to; election
+  # only makes both processes exit when etcd is slow to renew their lease. On
+  # this laptop that put them in a crash loop under load, and Pods were
+  # created minutes late (seen 14 Dec 2026). kind generates kubeadm v1beta4
+  # for Kubernetes >= 1.36, where extraArgs is a list, and a merge patch
+  # replaces whole lists, so kind's own argument is repeated here.
+  - |
+    kind: ClusterConfiguration
+    controllerManager:
+      extraArgs:
+      - name: enable-hostpath-provisioner
+        value: "true"
+      - name: leader-elect
+        value: "false"
+    scheduler:
+      extraArgs:
+      - name: leader-elect
+        value: "false"
 nodes:
   - role: control-plane
     image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

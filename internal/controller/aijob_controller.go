@@ -32,6 +32,7 @@ import (
 	"github.com/Karthik0000007/NexusCompute/internal/accelerator"
 	"github.com/Karthik0000007/NexusCompute/internal/admission"
 	"github.com/Karthik0000007/NexusCompute/internal/fault"
+	"github.com/Karthik0000007/NexusCompute/internal/metrics"
 	"github.com/Karthik0000007/NexusCompute/internal/reasons"
 	"github.com/Karthik0000007/NexusCompute/internal/records"
 )
@@ -77,6 +78,11 @@ type AIJobReconciler struct {
 	Fault     *fault.Injector
 	// Records receives one record per finished attempt; nil disables it.
 	Records records.Store
+	// Metrics may be nil.
+	Metrics *metrics.Metrics
+	// JobEvent, if set, is told when a job enters the queue or releases its
+	// resources (admission.EventQueued, admission.EventReleased).
+	JobEvent func(event string, aj *v1alpha1.AIJob)
 	// Now is the clock; tests inject a fake one.
 	Now func() time.Time
 
@@ -189,11 +195,30 @@ func (r *AIJobReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl
 		if err != nil {
 			return ctrl.Result{}, client.IgnoreNotFound(err)
 		}
+		r.Metrics.Transition(string(admission.TenantOf(aj.Namespace)), &orig.Status, &aj.Status, aj.Spec.WorkloadType)
+		r.logEvents(&orig.Status, &aj)
 	}
 	if s.trigger && r.Admission != nil {
 		r.Admission.Trigger()
 	}
 	return res, nil
+}
+
+// logEvents reports queue entries and resource releases.
+func (r *AIJobReconciler) logEvents(before *v1alpha1.AIJobStatus, aj *v1alpha1.AIJob) {
+	if r.JobEvent == nil {
+		return
+	}
+	after := &aj.Status
+	holding := func(p v1alpha1.AIJobPhase) bool {
+		return p == v1alpha1.PhaseAdmitted || p == v1alpha1.PhaseRunning
+	}
+	if holding(before.Phase) && !holding(after.Phase) {
+		r.JobEvent(admission.EventReleased, aj)
+	}
+	if after.Phase == v1alpha1.PhaseQueued && (before.Phase != v1alpha1.PhaseQueued || after.Attempt > before.Attempt) {
+		r.JobEvent(admission.EventQueued, aj)
+	}
 }
 
 // children returns this AIJob's child Jobs by attempt number. Only Jobs
@@ -295,6 +320,7 @@ func (s *step) createChild(ctx context.Context) (ctrl.Result, error) {
 	}
 	if live.ResourceVersion != s.aj.ResourceVersion {
 		s.stale = true
+		s.r.Metrics.Recovery(metrics.ActionStaleSkip)
 		return ctrl.Result{RequeueAfter: staleRetry}, nil
 	}
 	err = s.r.Create(ctx, job)
@@ -321,8 +347,13 @@ func (s *step) createChild(ctx context.Context) (ctrl.Result, error) {
 func (s *step) observe(ctx context.Context, job *batchv1.Job) (ctrl.Result, error) {
 	st := &s.aj.Status
 	rec := ensureRecord(st, st.Attempt, job.Name)
-	if rec.Node == "" && admission.Admitted(s.aj) {
-		rec.Node = st.Admission.Node
+	if admission.Admitted(s.aj) {
+		if rec.Node == "" {
+			rec.Node = st.Admission.Node
+		}
+		// createChild already did this, unless the process stopped between
+		// creating the child and writing status, and this is the adoption.
+		s.condition(v1alpha1.ConditionAdmitted, metav1.ConditionTrue, string(reasons.Admitted))
 	}
 	pod, err := s.pod(ctx, st.Attempt)
 	if err != nil {
@@ -513,6 +544,7 @@ func (s *step) reap(ctx context.Context) error {
 		if err := s.deleteChild(ctx, job); err != nil {
 			return err
 		}
+		s.r.Metrics.Recovery(metrics.ActionReap)
 		delete(s.children, n)
 	}
 	return nil

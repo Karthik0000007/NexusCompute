@@ -1,6 +1,6 @@
 # Scheduler design
 
-Status: design, 14 Dec 2026. Code: `internal/scheduler/model`, `internal/scheduler/policy` (pure Go) and `internal/admission` (the Kubernetes adapter).
+Status: implemented; updated 15 Dec 2026. Code: `internal/scheduler/model`, `internal/scheduler/policy` (pure Go) and `internal/admission` (the Kubernetes adapter).
 
 ## 1. Two decisions, one package
 
@@ -97,7 +97,7 @@ GPUCountMatch reproduces a published idea. PFN's scheduler places "non-distribut
 | `best-fit` | FIFO | BestFit | yes |
 | `gpu-match` | FIFO | GPUCountMatch | yes |
 
-`best-fit` and `gpu-match` share FIFO-strict ordering with `fifo`, so Experiment D compares placement alone. `Lookup` also accepts `<orderer>/<placer>` composites, such as `drf/gpu-match`, for combinations. The default is chosen from Experiment A's results and recorded in ADR-0010; until then it is `fifo`.
+`best-fit` and `gpu-match` share FIFO-strict ordering with `fifo`, so Experiment D compares placement alone. `Lookup` also accepts `<orderer>/<placer>` composites, such as `drf/gpu-match`, for combinations. The deployed default is `drf`, chosen from the simulated experiments ([ADR-0010](adr/0010-default-policy.md)).
 
 ## 8. In the controller
 
@@ -112,7 +112,7 @@ GPUCountMatch reproduces a published idea. PFN's scheduler places "non-distribut
   - A retry after `NodeLost` or `PlacementRejected` excludes the previous attempt's node.
 - **Pinning:** the child Pod gets a required node affinity on `metadata.name` (`matchFields`), which is exact; node labels could be edited.
 - **What it writes:** it writes only `status.admission`, using a merge patch with optimistic locking (`resourceVersion`). On conflict it drops that decision and the next cycle recomputes it. The reconciler writes every other status field (ADR-0003).
-- **Logging:** each decision is logged as one JSON line, `{seq, t, job, attempt, admitted, node, reason, policy}`. The simulator-vs-kind cross-check replays these lines (BENCHMARK_PLAN, Experiment G).
+- **Logging:** each changed decision is logged as one JSON line, `{kind: "admission", seq, t, job, attempt, admitted, node, reason, position, policy, read_ms}`. `t` is taken just before the cycle reads the cluster, and `read_ms` is how long reading the AIJobs took. The reconciler adds a line when a job enters the queue (`queued`) and when it gives its resources back (`released`). The cross-check replays these lines (BENCHMARK_PLAN, Experiment G).
 
 ## 9. Prior art
 

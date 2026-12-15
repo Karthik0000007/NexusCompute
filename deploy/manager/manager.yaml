@@ -62,7 +62,7 @@ spec:
         # Loaded into kind with `kind load docker-image`; never pulled.
         imagePullPolicy: Never
         args:
-        - --policy=fifo
+        - --policy=drf
         - --admission-interval=10s
         - --records=postgres
         env:
@@ -121,3 +121,20 @@ spec:
           readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
+---
+# Metrics for the Prometheus container that `make obs-up` starts on kind's
+# Docker network (deploy/prometheus/prometheus.yml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-manager-metrics
+  namespace: nexus-system
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: nexus-manager
+  ports:
+  - name: metrics
+    port: 8080
+    targetPort: metrics
+    nodePort: 30080

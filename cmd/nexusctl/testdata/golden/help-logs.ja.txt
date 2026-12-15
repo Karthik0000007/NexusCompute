@@ -1,0 +1,15 @@
+ワークロードの出力を表示する（省略時は現在の試行）
+
+使い方:
+  nexusctl logs NAME [flags]
+
+オプション:
+      --attempt N   試行番号 N（省略時は現在の試行）
+  -f, --follow      新しい出力を表示し続ける
+
+共通オプション:
+      --context CONTEXT       使用する kubeconfig の CONTEXT
+  -h, --help                  ヘルプを表示する
+      --kubeconfig FILE       kubeconfig の FILE
+      --lang en|ja            出力の言語 en|ja（省略時は NEXUS_LANG、ロケール、en の順に決める）
+  -n, --namespace NAMESPACE   テナントの NAMESPACE（例: tenant-research-a）

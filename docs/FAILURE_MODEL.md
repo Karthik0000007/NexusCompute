@@ -1,6 +1,6 @@
 # Failure model
 
-Status: design, 14 Dec 2026. The timings come from the node-loss spike ([docs/spikes/2026-12-13-kind-node-loss.md](spikes/2026-12-13-kind-node-loss.md); one run, kind v0.33.0, Kubernetes v1.37.0, i5-12500H laptop). They will be re-measured with n=3 in Experiment C.
+Status: implemented; updated 15 Dec 2026 with the results of Experiment C (§8). The design timings come from the node-loss spike ([docs/spikes/2026-12-13-kind-node-loss.md](spikes/2026-12-13-kind-node-loss.md); one run, kind v0.33.0, Kubernetes v1.37.0, i5-12500H laptop).
 
 ## 1. Principles
 
@@ -66,7 +66,7 @@ The core runs **one manager replica** (a Deployment with `strategy: Recreate`, p
 - envtest: a fault hook returns right after `Create` and before the status write; a new reconciler then runs, and the test asserts exactly one Job and correct status.
 - envtest, stale views: `TestStaleViewDoesNotRecreateDeletedChild`, `TestOrphanedEndedAttemptIsReaped`, `TestOrphanIsReapedAfterSuccess` and `TestNoPodYetIsNotPlacementRejected`.
 - kind: `TestTrainingSucceedsAndIsRecorded` fails if a child of any attempt other than the succeeded one ran or is still running.
-- kind: with `NEXUS_FAULT=crash-after-child-create`, the manager exits right after the first create for an annotated AIJob. The e2e test asserts zero duplicate Jobs after the restart.
+- kind: with `NEXUS_FAULT=crash-after-child-create`, the manager exits right after the first create for an annotated AIJob. `TestFailureControllerRestart` asserts that the process really crashed once, that the job finished in attempt 1, and that there is exactly one child Job (§8).
 
 ## 5. Node loss: measured behaviour and thresholds
 
@@ -102,3 +102,21 @@ What follows from these numbers:
 | A retry never reuses the node that was lost (`ExcludeNodes`) | Survival of a control-plane failure (single control-plane node) |
 | Status and backoff survive a controller restart | Durable checkpoints beyond the host disk (simulated shared storage) |
 | A record outage never blocks the job lifecycle | Records written during an outage that lasts longer than the job (they are retried while the AIJob exists) |
+
+## 8. Measured: Experiment C
+
+`make e2e-failures RUNS=3`, 15 Dec 2026, in kind with simulated GPUs. All 12 runs passed. The raw rows are in `bench/results/C`.
+
+| Scenario | Injected how | Recovery (s): median, min–max | Saved epochs lost | Duplicate Jobs |
+| --- | --- | --- | --- | --- |
+| F1 Pod crash | The training process exits with code 3 after epoch 2 | 10, 10–10 (the backoff delay) | 0 | 0 |
+| F2 node loss | `docker pause` of the worker after epoch 3 | 85.5, 85.1–92.8 | 0 | 0 |
+| F3 controller crash | The manager exits between creating the child Job and recording it | 1, 1–3 | – | 0 |
+| F4 time limit | `activeDeadlineSeconds: 15` on a 300 s job | not retried, as designed | – | 0 |
+
+What the runs added to the design:
+
+- **Late writes happened every time.** After the node came back, the old Pod wrote one or two more checkpoints while attempt 2 was training. Fencing (§6) kept them apart.
+- **Resuming from a late checkpoint is safe.** In a trial run the node came back before attempt 2 had looked for checkpoints. The old Pod had just completed epoch 4, so attempt 2 resumed from epoch 4 instead of 3. That is correct: the file was complete, and it belonged to a lower attempt. The test now waits until attempt 2 has chosen its checkpoint, so that it always exercises fencing.
+- **Adoption forgot a condition.** After a crash between create and status write, the restarted manager adopted the child but never set the `Admitted` condition. Nothing depended on it, so the job still finished; the missing recovery time in the first results showed it. `TestCrashAfterChildCreateLeavesOneJob` now checks it.
+- **Times have a resolution.** F1 and F3 are read from Kubernetes timestamps, which have a resolution of 1 s. F2 is polled every 3 s from the host.

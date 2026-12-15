@@ -1,0 +1,15 @@
+Print the workload's output for an attempt (default: the current one)
+
+Usage:
+  nexusctl logs NAME [flags]
+
+Options:
+      --attempt N   attempt number N (default: the current one)
+  -f, --follow      keep streaming new output
+
+Global options:
+      --context CONTEXT       kubeconfig CONTEXT to use
+  -h, --help                  show help
+      --kubeconfig FILE       kubeconfig FILE
+      --lang en|ja            output language, en|ja (default: NEXUS_LANG, then the locale, then en)
+  -n, --namespace NAMESPACE   tenant NAMESPACE, e.g. tenant-research-a

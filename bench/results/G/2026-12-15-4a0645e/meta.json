@@ -1,0 +1,23 @@
+{
+  "experiment": "G",
+  "environment": "kind, replayed in the simulator",
+  "date_utc": "2026-12-15T12:41:45Z",
+  "command": "go run ./cmd/crosscheck -jobs 50",
+  "commit": "4a0645e",
+  "dirty": true,
+  "go_version": "go1.26.12",
+  "os_arch": "windows/amd64",
+  "hardware": "Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)",
+  "details": {
+    "final_phases": {
+      "Succeeded": 50
+    },
+    "gpus": "simulated extended resource",
+    "jobs": 50,
+    "jobs_with_retries": 0,
+    "mean_gap_seconds": 6,
+    "policy": "drf",
+    "seed": 1,
+    "trace": "busybox sleep 10-60 s; tenants a/b/c 35/40/25%; GPUs: 0 (20%), else 1-2 (a, c) or 1-4 (b)"
+  }
+}

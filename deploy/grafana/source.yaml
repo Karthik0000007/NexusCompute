@@ -1,0 +1,108 @@
+# One source for both Grafana dashboards. `make dashboards` (cmd/gendash)
+# writes deploy/grafana/en/nexus.json and deploy/grafana/ja/nexus.json.
+# Every text has an "en" and a "ja" value; everything else is shared, so the
+# two dashboards cannot show different data. Metric names, label values and
+# reason codes stay in English in both (ADR-0008).
+#
+# The Japanese text has not been reviewed by a native speaker yet (未レビュー).
+uid: nexus
+title:
+  en: "NexusCompute: jobs, queues and recovery"
+  ja: "NexusCompute: ジョブ・キュー・復旧"
+description:
+  en: "What the platform is doing: who is waiting and why, how full each node and quota is, and how failures are recovered. GPUs are simulated."
+  ja: "プラットフォームの動作状況。誰がなぜ待っているか、各ノードとクォータの使用状況、障害からの復旧を表示します。GPU はシミュレーションです。"
+refresh: 10s
+from: now-30m
+panels:
+- type: stat
+  width: 6
+  height: 4
+  title: {en: "Running jobs", ja: "実行中のジョブ"}
+  description: {en: "AIJobs in phase Running.", ja: "フェーズが Running の AIJob の数。"}
+  targets:
+  - expr: sum(nexus_jobs{phase="Running"}) or vector(0)
+- type: stat
+  width: 6
+  height: 4
+  title: {en: "Queued jobs", ja: "待機中のジョブ"}
+  description: {en: "AIJobs waiting for admission.", ja: "割り当てを待っている AIJob の数。"}
+  targets:
+  - expr: sum(nexus_jobs{phase="Queued"}) or vector(0)
+- type: stat
+  width: 6
+  height: 4
+  title: {en: "Failed attempts", ja: "失敗した試行"}
+  description: {en: "Attempts that failed since the manager started, including those that were retried.", ja: "マネージャー起動後に失敗した試行の数（再試行されたものを含む）。"}
+  targets:
+  - expr: sum(nexus_attempts_failed_total) or vector(0)
+- type: stat
+  width: 6
+  height: 4
+  title: {en: "Retries", ja: "再試行"}
+  description: {en: "Failed attempts that were followed by a new attempt.", ja: "失敗後に新しい試行が始まった回数。"}
+  targets:
+  - expr: sum(nexus_recovery_actions_total{action="retry"}) or vector(0)
+- type: timeseries
+  width: 12
+  height: 8
+  title: {en: "Queue depth by tenant", ja: "テナント別の待機ジョブ数"}
+  description: {en: "A line that stays high means the tenant is out of quota or the cluster is full.", ja: "高いままの線は、テナントのクォータ不足かクラスタの空き不足を示します。"}
+  targets:
+  - expr: sum by (tenant) (nexus_jobs{phase="Queued"})
+    legend: "{{tenant}}"
+- type: timeseries
+  width: 12
+  height: 8
+  title: {en: "Admission decisions by reason", ja: "理由別のアドミッション判断"}
+  description: {en: "Changed decisions per minute. InsufficientQuota: the tenant's quota is used up. NoFittingNode: no node has enough free devices.", ja: "1 分あたりに変化した判断の数。InsufficientQuota はテナントのクォータ不足、NoFittingNode は空きが足りるノードがないことを示します。"}
+  targets:
+  - expr: sum by (reason) (rate(nexus_admission_decisions_total[2m])) * 60
+    legend: "{{reason}}"
+- type: timeseries
+  width: 12
+  height: 8
+  title: {en: "GPUs in use by node (simulated)", ja: "ノード別の使用中 GPU（シミュレーション）"}
+  description: {en: "Simulated GPUs reserved on each node, and how many it offers.", ja: "各ノードで予約済みの GPU と、ノードが提供する GPU の数（シミュレーション）。"}
+  targets:
+  - expr: nexus_node_allocated{resource="gpu"}
+    legend: "{{node}}"
+  - expr: nexus_node_allocatable{resource="gpu"}
+    legend: "{{node}} (max)"
+- type: timeseries
+  width: 12
+  height: 8
+  unit: percentunit
+  title: {en: "GPU quota use by tenant", ja: "テナント別の GPU クォータ使用率"}
+  description: {en: "GPUs held by a tenant divided by its quota.", ja: "テナントが使用中の GPU 数をクォータで割った値。"}
+  targets:
+  - expr: nexus_tenant_used{resource="gpu"} / nexus_tenant_quota{resource="gpu"}
+    legend: "{{tenant}}"
+- type: timeseries
+  width: 8
+  height: 8
+  unit: s
+  title: {en: "Queue wait, p50 and p95", ja: "待ち時間（p50・p95）"}
+  description: {en: "Time from submission to first admission, over 10 minutes.", ja: "投入から最初の割り当てまでの時間（直近 10 分）。"}
+  targets:
+  - expr: histogram_quantile(0.50, sum by (le) (rate(nexus_queue_wait_seconds_bucket[10m])))
+    legend: "p50"
+  - expr: histogram_quantile(0.95, sum by (le) (rate(nexus_queue_wait_seconds_bucket[10m])))
+    legend: "p95"
+- type: timeseries
+  width: 8
+  height: 8
+  title: {en: "Failed attempts by reason", ja: "理由別の失敗した試行"}
+  description: {en: "Failures over the last 10 minutes.", ja: "直近 10 分間の失敗数。"}
+  targets:
+  - expr: sum by (reason) (increase(nexus_attempts_failed_total[10m]))
+    legend: "{{reason}}"
+- type: timeseries
+  width: 8
+  height: 8
+  unit: s
+  title: {en: "Recovery time by reason, average", ja: "理由別の復旧時間（平均）"}
+  description: {en: "From the end of a failed attempt to the start of the next one. Includes the retry delay; excludes the time needed to detect the failure.", ja: "失敗した試行の終了から次の試行の開始まで。再試行までの待ち時間を含み、障害の検知にかかる時間は含みません。"}
+  targets:
+  - expr: sum by (reason) (increase(nexus_recovery_seconds_sum[30m])) / sum by (reason) (increase(nexus_recovery_seconds_count[30m]))
+    legend: "{{reason}}"

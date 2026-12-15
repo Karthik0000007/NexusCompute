@@ -1,9 +1,6 @@
 # NexusCompute developer targets. POSIX sh; works from Git Bash on Windows
 # (Chocolatey make) and from Linux/WSL. All paths are relative so a space in
 # the checkout path does not break anything.
-#
-# Targets that are not built yet print "not implemented yet" and exit 1, so
-# a placeholder can never pass for a working target.
 
 SHELL := sh
 .DEFAULT_GOAL := help
@@ -14,6 +11,7 @@ K8S_VER   ?= 1.37.x
 TRACE     ?= mixed-3tenants
 SEEDS     ?= 10
 JOBS      ?= 50
+RUNS      ?= 3
 
 .PHONY: help
 help: ## List targets
@@ -106,19 +104,28 @@ undeploy: ## Remove the manager and the CRDs (deletes every AIJob)
 	kubectl delete --ignore-not-found -f deploy/manager/manager.yaml -f deploy/manager/rbac.yaml
 	kubectl delete --ignore-not-found -f deploy/crds
 
+.PHONY: dashboards
+dashboards: ## Generate the English and Japanese Grafana dashboards from deploy/grafana/source.yaml
+	$(GO) run ./cmd/gendash
+
 .PHONY: obs-up
-obs-up: ## (M5) Prometheus + Grafana, only when needed (RAM)
-	@echo "obs-up: not implemented yet (M5)"; exit 1
+obs-up: ## Start Prometheus (:9090) and Grafana (:3000) next to the cluster, only when needed (RAM)
+	docker compose -f deploy/observability.yaml up -d --wait
+	@echo "Grafana: http://localhost:3000/d/nexus-en  http://localhost:3000/d/nexus-ja"
+
+.PHONY: obs-down
+obs-down: ## Stop Prometheus and Grafana
+	docker compose -f deploy/observability.yaml down
 
 ## ---- e2e (kind) ----
 
 .PHONY: e2e
 e2e: ## kind end-to-end tests (build tag e2e); needs make dev-up deploy workload-images
-	$(GO) test -tags e2e -count=1 -v -timeout 30m ./tests/e2e/...
+	$(GO) test -tags e2e -count=1 -v -timeout 30m -skip '^TestFailure' ./tests/e2e/...
 
 .PHONY: e2e-failures
-e2e-failures: ## (M5) failure scenarios in kind
-	@echo "$@: not implemented yet (M5)"; exit 1
+e2e-failures: ## Experiment C: four failure scenarios in kind, RUNS= times each; pauses a worker node
+	RUNS=$(RUNS) $(GO) test -tags e2e -count=1 -v -timeout 90m -run '^TestFailure' ./tests/e2e/...
 
 .PHONY: test-python
 test-python: ## Workload tests (pytest); torch tests are skipped where PyTorch is missing
@@ -144,9 +151,17 @@ bench-place: ## Experiment D: first-fit vs best-fit vs GPU-count match (simulate
 bench-sim: bench-sched bench-fair bench-place ## All simulated experiments
 
 .PHONY: bench-crosscheck
-bench-crosscheck: ## (M7) Experiment G: kind vs simulator replay
-	@echo "$@: not implemented yet (M7)"; exit 1
+bench-crosscheck: ## Experiment G: run JOBS= AIJobs in kind, replay them in the simulator; needs an idle cluster
+	$(GO) run ./cmd/crosscheck -jobs $(JOBS)
+
+## ---- READMEs ----
+
+E2E ?= 0
 
 .PHONY: test-report
-test-report: ## (M7) exact test counts and date for the READMEs
-	@echo "test-report: not implemented yet (M7)"; exit 1
+test-report: ## Run and count all tests for the READMEs (E2E=1 adds the kind tests)
+	K8S_VER=$(K8S_VER) E2E=$(E2E) $(GO) run ./cmd/report tests
+
+.PHONY: tables
+tables: ## Fill the README tables from the newest results in bench/results
+	$(GO) run ./cmd/report tables

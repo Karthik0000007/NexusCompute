@@ -1,6 +1,6 @@
 # Architecture
 
-Status: design, 14 Dec 2026. In M7 this file is revised to describe only code the manager actually runs. Details are in [docs/SCHEDULER_DESIGN.md](docs/SCHEDULER_DESIGN.md) and [docs/FAILURE_MODEL.md](docs/FAILURE_MODEL.md).
+Status: 15 Dec 2026. This file describes only code that runs today; plans are in the README under "What I would improve next". Details are in [docs/SCHEDULER_DESIGN.md](docs/SCHEDULER_DESIGN.md) and [docs/FAILURE_MODEL.md](docs/FAILURE_MODEL.md).
 
 ## Overview
 
@@ -39,9 +39,12 @@ The policy package is shared by the simulator and the admission loop, and it has
 | Accelerator | `internal/accelerator` | Maps an accelerator kind to an extended-resource name, reads per-node capacity, and lists what to add to the Pod. Only `simulated` is implemented. |
 | Reasons and i18n | `internal/reasons`, `internal/i18n`, `internal/explain` | Reason codes stored as neutral data, rendered to English or Japanese at display time from embedded catalogs. |
 | Records | `internal/records` | Upserts one row per (AIJob UID, attempt) into PostgreSQL. |
-| Metrics | `internal/metrics` | Prometheus collectors. Labels are limited to tenant, policy, reason and workload_type. |
+| Metrics | `internal/metrics` | Prometheus collectors. Labels are limited to tenant, policy, reason, workload_type, phase, node, resource and action; a test fails on any other label, so job and user IDs cannot become one. |
+| Dashboards | `cmd/gendash`, `deploy/grafana` | One source file generates the English and the Japanese Grafana dashboard. Tests check that both are up to date and use only metrics the manager exports. |
 | CLI | `cmd/nexusctl` | submit, get, describe, logs, cancel, explain, rerun and doctor; `--lang en|ja`. |
-| Simulator | `simulator`, `cmd/simulate` | A discrete-event engine on a virtual clock, a seeded trace generator, and replay of admission logs. |
+| Simulator | `simulator`, `cmd/simulate` | A discrete-event engine on a virtual clock and a seeded trace generator. |
+| Cross-check | `cmd/crosscheck`, `simulator/replay.go` | Runs jobs in kind, replays the manager's decision log through the same policy code, and compares every admission. |
+| Results | `internal/benchout`, `cmd/report` | CSV and `meta.json` layout of `bench/results`; fills the README tables from them. |
 | Workloads | `workloads/*` (Python) | Training (a small CNN with checkpoints), Japanese batch inference, serving. |
 
 ## Who writes what
@@ -74,7 +77,8 @@ An admission is valid only for the attempt it names (`status.admission.attempt`)
 - **Cluster:** kind with 1 control-plane and 2 workers, Kubernetes 1.37.0, the node image pinned by digest. The kubelet sets `failCgroupV1: false` because Docker Desktop's WSL2 kernel uses cgroup v1.
 - **Control-plane node:** the manager (one replica) and PostgreSQL are pinned here, so losing a worker never takes the controller or the records down.
 - **Workers:** each has a pool label and simulated GPUs, and both mount the same host directory at `/nexus-shared`.
-- **Observability:** Prometheus and Grafana start only with `make obs-up`, because of the 7.7 GB of RAM.
+- **Control plane settings:** kube-controller-manager and kube-scheduler run with `--leader-elect=false`. With one control-plane node there is nobody to elect, and losing the lease under load restarted both of them again and again on 14 Dec 2026.
+- **Observability:** `make obs-up` starts Prometheus and Grafana as two containers *next to* the cluster, on kind's Docker network. They scrape the manager through a NodePort. This avoids loading two large images into a node and lets them be stopped to free memory (7.7 GB in total).
 
 ## What is real and what is simulated
 

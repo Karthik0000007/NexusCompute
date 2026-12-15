@@ -43,6 +43,10 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	code := m.Run()
+	if err := writeFailureResults(); err != nil {
+		fmt.Fprintln(os.Stderr, "writing failure results:", err)
+		code = 1
+	}
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
 }

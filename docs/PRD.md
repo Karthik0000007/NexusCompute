@@ -1,6 +1,6 @@
 # NexusCompute: product requirements
 
-Status: design, 14 Dec 2026. Build window: 13–18 Dec 2026. A requirement becomes a feature in the README only when a test or a recorded run proves it.
+Status: written 14 Dec 2026, updated 15 Dec 2026. Build window: 13–18 Dec 2026. A requirement becomes a feature in the README only when a test or a recorded run proves it.
 
 ## Problem
 

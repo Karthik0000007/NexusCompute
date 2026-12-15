@@ -1,0 +1,5 @@
+[FAIL] Docker デーモン: 接続できません
+       対処: Docker Desktop を起動し、エンジンが動き始めるまで待ってください。
+[ OK ] kind コマンド: /usr/bin/kind
+[ OK ] kubectl コマンド: /usr/bin/kubectl
+エラー: 環境に問題が見つかりました

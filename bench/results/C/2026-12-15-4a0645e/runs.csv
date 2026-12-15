@@ -1,0 +1,13 @@
+scenario,run,passed,recovery_seconds,attempts,epochs_before_fault,resumed_from_epoch,epochs_lost,late_epochs_fenced,duplicate_jobs,final_phase
+pod-crash,1,true,10.0,2,2,2,0,,0,Succeeded
+pod-crash,2,true,10.0,2,2,2,0,,0,Succeeded
+pod-crash,3,true,10.0,2,2,2,0,,0,Succeeded
+controller-restart,1,true,3.0,1,,,,,0,Succeeded
+controller-restart,2,true,1.0,1,,,,,0,Succeeded
+controller-restart,3,true,1.0,1,,,,,0,Succeeded
+node-loss,1,true,92.8,2,3,3,0,2,0,Succeeded
+node-loss,2,true,85.5,2,3,3,0,2,0,Succeeded
+node-loss,3,true,85.1,2,3,3,0,1,0,Succeeded
+deadline,1,true,,1,,,,,0,Failed
+deadline,2,true,,1,,,,,0,Failed
+deadline,3,true,,1,,,,,0,Failed

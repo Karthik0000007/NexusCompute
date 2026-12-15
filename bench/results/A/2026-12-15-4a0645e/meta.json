@@ -1,0 +1,170 @@
+{
+  "experiment": "A",
+  "environment": "simulated",
+  "date_utc": "2026-12-15T13:06:32Z",
+  "command": "go run ./cmd/simulate -exp A -trace mixed-3tenants -seeds 10",
+  "commit": "4a0645e",
+  "dirty": true,
+  "go_version": "go1.26.12",
+  "os_arch": "windows/amd64",
+  "hardware": "Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "jobs_per_trace": 400,
+  "clusters": {
+    "default": [
+      {
+        "Name": "node-a",
+        "CPU": 16,
+        "MemGiB": 64,
+        "GPUs": 2
+      },
+      {
+        "Name": "node-b",
+        "CPU": 32,
+        "MemGiB": 128,
+        "GPUs": 4
+      },
+      {
+        "Name": "node-c",
+        "CPU": 16,
+        "MemGiB": 32,
+        "GPUs": 0
+      },
+      {
+        "Name": "node-d",
+        "CPU": 8,
+        "MemGiB": 16,
+        "GPUs": 0
+      }
+    ]
+  },
+  "traces": {
+    "mixed-3tenants@": {
+      "arrivals_per_min": 0.06637908964857792,
+      "duration_sigma": 0.6,
+      "offered_gpu_load": 0.9,
+      "standard_share": 0.8,
+      "tenants": [
+        {
+          "Tenant": "a",
+          "Share": 0.4,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.1
+            },
+            {
+              "Type": "large-cpu",
+              "Weight": 0.2
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.1
+            }
+          ]
+        },
+        {
+          "Tenant": "b",
+          "Share": 0.35,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.1
+            },
+            {
+              "Type": "large-cpu",
+              "Weight": 0.2
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.3
+            },
+            {
+              "Type": "small-cpu",
+              "Weight": 0.1
+            }
+          ]
+        },
+        {
+          "Tenant": "c",
+          "Share": 0.25,
+          "Types": [
+            {
+              "Type": "small-cpu",
+              "Weight": 0.6
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-1",
+              "Weight": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setups": [
+    {
+      "Name": "fifo",
+      "Trace": "mixed-3tenants",
+      "Policy": "fifo",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "priority-aging",
+      "Trace": "mixed-3tenants",
+      "Policy": "priority-aging",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "drf",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "best-fit",
+      "Trace": "mixed-3tenants",
+      "Policy": "best-fit",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "gpu-match",
+      "Trace": "mixed-3tenants",
+      "Policy": "gpu-match",
+      "Quota": "none",
+      "Cluster": ""
+    }
+  ],
+  "wall_seconds": 31.8068477
+}

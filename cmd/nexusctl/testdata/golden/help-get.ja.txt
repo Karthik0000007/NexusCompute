@@ -1,0 +1,14 @@
+AIJob の一覧をフェーズ、試行、ノード、理由とともに表示する
+
+使い方:
+  nexusctl get [NAME] [flags]
+
+オプション:
+  -A, --all-namespaces   すべての Namespace の AIJob を表示する
+
+共通オプション:
+      --context CONTEXT       使用する kubeconfig の CONTEXT
+  -h, --help                  ヘルプを表示する
+      --kubeconfig FILE       kubeconfig の FILE
+      --lang en|ja            出力の言語 en|ja（省略時は NEXUS_LANG、ロケール、en の順に決める）
+  -n, --namespace NAMESPACE   テナントの NAMESPACE（例: tenant-research-a）

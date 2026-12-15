@@ -1,0 +1,423 @@
+{
+  "experiment": "D",
+  "environment": "simulated",
+  "date_utc": "2026-12-15T13:08:49Z",
+  "command": "go run ./cmd/simulate -exp D -seeds 10",
+  "commit": "4a0645e",
+  "dirty": true,
+  "go_version": "go1.26.12",
+  "os_arch": "windows/amd64",
+  "hardware": "Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "jobs_per_trace": 400,
+  "clusters": {
+    "default": [
+      {
+        "Name": "node-a",
+        "CPU": 16,
+        "MemGiB": 64,
+        "GPUs": 2
+      },
+      {
+        "Name": "node-b",
+        "CPU": 32,
+        "MemGiB": 128,
+        "GPUs": 4
+      },
+      {
+        "Name": "node-c",
+        "CPU": 16,
+        "MemGiB": 32,
+        "GPUs": 0
+      },
+      {
+        "Name": "node-d",
+        "CPU": 8,
+        "MemGiB": 16,
+        "GPUs": 0
+      }
+    ],
+    "gpu-pool": [
+      {
+        "Name": "g1",
+        "CPU": 32,
+        "MemGiB": 256,
+        "GPUs": 8
+      },
+      {
+        "Name": "g2",
+        "CPU": 16,
+        "MemGiB": 64,
+        "GPUs": 4
+      },
+      {
+        "Name": "g3",
+        "CPU": 64,
+        "MemGiB": 512,
+        "GPUs": 8
+      },
+      {
+        "Name": "g4",
+        "CPU": 16,
+        "MemGiB": 128,
+        "GPUs": 4
+      },
+      {
+        "Name": "g5",
+        "CPU": 8,
+        "MemGiB": 32,
+        "GPUs": 2
+      },
+      {
+        "Name": "g6",
+        "CPU": 32,
+        "MemGiB": 128,
+        "GPUs": 4
+      }
+    ]
+  },
+  "traces": {
+    "gpu-frag@default": {
+      "arrivals_per_min": 0.023309866364965733,
+      "duration_sigma": 0.6,
+      "offered_gpu_load": 0.9,
+      "standard_share": 0.8,
+      "tenants": [
+        {
+          "Tenant": "a",
+          "Share": 0.4,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        },
+        {
+          "Tenant": "b",
+          "Share": 0.35,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        },
+        {
+          "Tenant": "c",
+          "Share": 0.25,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    "gpu-frag@gpu-pool": {
+      "arrivals_per_min": 0.11654933182482866,
+      "duration_sigma": 0.6,
+      "offered_gpu_load": 0.9,
+      "standard_share": 0.8,
+      "tenants": [
+        {
+          "Tenant": "a",
+          "Share": 0.4,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        },
+        {
+          "Tenant": "b",
+          "Share": 0.35,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        },
+        {
+          "Tenant": "c",
+          "Share": 0.25,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.5
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.35
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    "mixed-3tenants@default": {
+      "arrivals_per_min": 0.06637908964857792,
+      "duration_sigma": 0.6,
+      "offered_gpu_load": 0.9,
+      "standard_share": 0.8,
+      "tenants": [
+        {
+          "Tenant": "a",
+          "Share": 0.4,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-4",
+              "Weight": 0.1
+            },
+            {
+              "Type": "large-cpu",
+              "Weight": 0.2
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.1
+            }
+          ]
+        },
+        {
+          "Tenant": "b",
+          "Share": 0.35,
+          "Types": [
+            {
+              "Type": "gpu-1",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-2",
+              "Weight": 0.1
+            },
+            {
+              "Type": "large-cpu",
+              "Weight": 0.2
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.3
+            },
+            {
+              "Type": "small-cpu",
+              "Weight": 0.1
+            }
+          ]
+        },
+        {
+          "Tenant": "c",
+          "Share": 0.25,
+          "Types": [
+            {
+              "Type": "small-cpu",
+              "Weight": 0.6
+            },
+            {
+              "Type": "batch",
+              "Weight": 0.3
+            },
+            {
+              "Type": "gpu-1",
+              "Weight": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setups": [
+    {
+      "Name": "gpu-frag@gpu-pool/fifo",
+      "Trace": "gpu-frag",
+      "Policy": "fifo",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "best-fit",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "gpu-match",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/drf",
+      "Trace": "gpu-frag",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/drf/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/drf/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "drf/gpu-match",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@default/fifo",
+      "Trace": "gpu-frag",
+      "Policy": "fifo",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf",
+      "Trace": "gpu-frag",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "drf/gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/fifo",
+      "Trace": "mixed-3tenants",
+      "Policy": "fifo",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/best-fit",
+      "Trace": "mixed-3tenants",
+      "Policy": "best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/gpu-match",
+      "Trace": "mixed-3tenants",
+      "Policy": "gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf/best-fit",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf/gpu-match",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf/gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
+    }
+  ],
+  "wall_seconds": 107.5220203
+}

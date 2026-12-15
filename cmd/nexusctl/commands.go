@@ -36,9 +36,12 @@ func (a *app) submitCmd() *cobra.Command {
 	var file, userID string
 	cmd := &cobra.Command{
 		Use:   "submit -f FILE",
-		Short: "Create AIJobs from a YAML file (several documents allowed)",
-		Args:  cobra.NoArgs,
+		Short: a.msg("help.submit", nil),
+		Args:  a.args(0, 0),
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if file == "" {
+				return errors.New(a.msg("cli.missing_file", nil))
+			}
 			c, ns, err := a.clients()
 			if err != nil {
 				return err
@@ -53,9 +56,8 @@ func (a *app) submitCmd() *cobra.Command {
 			return a.submit(cmd.Context(), c, ns, raw, userID, a.head)
 		},
 	}
-	cmd.Flags().StringVarP(&file, "filename", "f", "", "AIJob YAML file, or - for stdin")
-	cmd.Flags().StringVar(&userID, "user-id", "", "self-declared user ID recorded on the job (not authenticated); default NEXUS_USER_ID")
-	_ = cmd.MarkFlagRequired("filename")
+	cmd.Flags().StringVarP(&file, "filename", "f", "", a.msg("flag.filename", nil))
+	cmd.Flags().StringVar(&userID, "user-id", "", a.msg("flag.user_id", nil))
 	return cmd
 }
 
@@ -76,7 +78,7 @@ func (a *app) submit(ctx context.Context, c *clients, ns string, raw []byte, use
 			continue
 		}
 		if u.GetKind() != "AIJob" || u.GroupVersionKind().Group != v1alpha1.Group {
-			return fmt.Errorf("%s/%s is not an AIJob (%s)", u.GetKind(), u.GetName(), u.GetAPIVersion())
+			return errors.New(a.msg("cli.not_an_aijob", i18n.Args{"kind": u.GetKind(), "name": u.GetName(), "api_version": u.GetAPIVersion()}))
 		}
 		if u.GetNamespace() == "" {
 			u.SetNamespace(ns)
@@ -133,8 +135,8 @@ func (a *app) getCmd() *cobra.Command {
 	var all bool
 	cmd := &cobra.Command{
 		Use:   "get [NAME]",
-		Short: "List AIJobs with their phase, attempt, node and reason",
-		Args:  cobra.MaximumNArgs(1),
+		Short: a.msg("help.get", nil),
+		Args:  a.args(0, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -143,7 +145,7 @@ func (a *app) getCmd() *cobra.Command {
 			return a.get(cmd.Context(), c, ns, all, args)
 		},
 	}
-	cmd.Flags().BoolVarP(&all, "all-namespaces", "A", false, "list AIJobs in every Namespace")
+	cmd.Flags().BoolVarP(&all, "all-namespaces", "A", false, a.msg("flag.all_namespaces", nil))
 	return cmd
 }
 
@@ -242,8 +244,8 @@ func orNone(s, none string) string {
 func (a *app) describeCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "describe NAME",
-		Short: "Print the AIJob's spec and raw status as YAML",
-		Args:  cobra.ExactArgs(1),
+		Short: a.msg("help.describe", nil),
+		Args:  a.args(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -271,8 +273,8 @@ func (a *app) logsCmd() *cobra.Command {
 	var follow bool
 	cmd := &cobra.Command{
 		Use:   "logs NAME",
-		Short: "Print the workload's output for an attempt (default: the current one)",
-		Args:  cobra.ExactArgs(1),
+		Short: a.msg("help.logs", nil),
+		Args:  a.args(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -281,8 +283,8 @@ func (a *app) logsCmd() *cobra.Command {
 			return a.logs(cmd.Context(), c, ns, args[0], attempt, follow)
 		},
 	}
-	cmd.Flags().Int32Var(&attempt, "attempt", 0, "attempt number (default: current)")
-	cmd.Flags().BoolVarP(&follow, "follow", "f", false, "stream new output")
+	cmd.Flags().Int32Var(&attempt, "attempt", 0, a.msg("flag.attempt", nil))
+	cmd.Flags().BoolVarP(&follow, "follow", "f", false, a.msg("flag.follow", nil))
 	return cmd
 }
 
@@ -326,8 +328,8 @@ func (a *app) logs(ctx context.Context, c *clients, ns, name string, attempt int
 func (a *app) cancelCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "cancel NAME",
-		Short: "Stop an AIJob; its record and history are kept",
-		Args:  cobra.ExactArgs(1),
+		Short: a.msg("help.cancel", nil),
+		Args:  a.args(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -361,8 +363,8 @@ func (a *app) rerunCmd() *cobra.Command {
 	var newName string
 	cmd := &cobra.Command{
 		Use:   "rerun NAME",
-		Short: "Create a new AIJob with the same spec (image, config, commit) as an earlier one",
-		Args:  cobra.ExactArgs(1),
+		Short: a.msg("help.rerun", nil),
+		Args:  a.args(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -371,7 +373,7 @@ func (a *app) rerunCmd() *cobra.Command {
 			return a.rerun(cmd.Context(), c, ns, args[0], newName)
 		},
 	}
-	cmd.Flags().StringVar(&newName, "name", "", "name of the new AIJob (default: <name>-r<n>)")
+	cmd.Flags().StringVar(&newName, "name", "", a.msg("flag.name", nil))
 	return cmd
 }
 
@@ -421,8 +423,8 @@ func (a *app) rerun(ctx context.Context, c *clients, ns, name, newName string) e
 func (a *app) explainCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "explain NAME",
-		Short: "Explain in plain language why an AIJob is waiting, running, retrying or finished",
-		Args:  cobra.ExactArgs(1),
+		Short: a.msg("help.explain", nil),
+		Args:  a.args(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, ns, err := a.clients()
 			if err != nil {
@@ -447,12 +449,17 @@ func (a *app) explainCmd() *cobra.Command {
 func (a *app) doctorCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "doctor",
-		Short: "Check Docker, kind, the cluster version and simulated GPUs, and print a fix for each problem",
+		Short: a.msg("help.doctor", nil),
+		Args:  a.args(0, 0),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Second)
 			defer cancel()
-			if !doctor.Print(a.out, doctor.Run(ctx, doctor.ExecRunner{})) {
-				return errors.New("doctor found problems")
+			ok, err := doctor.Print(a.out, a.cat, a.lang, doctor.Run(ctx, a.runner))
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return errors.New(a.msg("cli.doctor_failed", nil))
 			}
 			return nil
 		},

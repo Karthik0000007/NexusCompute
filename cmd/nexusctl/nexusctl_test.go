@@ -3,9 +3,15 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"flag"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -72,24 +78,36 @@ func fixtureJobs() []client.Object {
 	return []client.Object{running, queued, done, other, pod}
 }
 
-// run executes nexusctl with args against fake clients and returns stdout
-// and the error, exactly as a user would see them.
-func run(t *testing.T, c client.Client, args ...string) (string, error) {
+// run executes nexusctl with args against fake clients and returns its
+// output (stdout and stderr together) and exit code, as a user sees them.
+func run(t *testing.T, c client.Client, args ...string) (string, int) {
+	t.Helper()
+	return runEnv(t, c, nil, args...)
+}
+
+func runEnv(t *testing.T, c client.Client, env map[string]string, args ...string) (string, int) {
 	t.Helper()
 	var out bytes.Buffer
 	a := &app{
 		out: &out, errOut: &out, now: func() time.Time { return now },
-		getenv: func(string) string { return "" },
+		getenv: func(k string) string { return env[k] },
 		head:   func() string { return "0123456789abcdef0123456789abcdef01234567" },
 		newClients: func(string, string) (*clients, error) {
 			return &clients{ctrl: c, kube: kubefake.NewClientset(), namespace: "default"}, nil
 		},
+		runner: noDocker{},
 	}
-	root := a.rootCmd()
-	root.SetArgs(args)
-	err := root.ExecuteContext(context.Background())
-	return out.String(), err
+	code := a.execute(context.Background(), args)
+	return out.String(), code
 }
+
+// noDocker is a machine with kind and kubectl installed and Docker stopped.
+type noDocker struct{}
+
+func (noDocker) Run(context.Context, string, ...string) (string, error) {
+	return "", errors.New("exit status 1")
+}
+func (noDocker) LookPath(name string) (string, error) { return "/usr/bin/" + name, nil }
 
 func newFake(t *testing.T) client.Client {
 	t.Helper()
@@ -138,14 +156,22 @@ func TestSnapshots(t *testing.T) {
 		{"submit", []string{"submit", "-f", "testdata/submit.yaml", "-n", "tenant-research-b"}},
 		{"not-found", []string{"explain", "nope", "-n", ns}},
 		{"rerun", []string{"rerun", "train-old", "-n", ns}},
+		{"doctor-problem", []string{"doctor"}},
+		{"not-an-aijob", []string{"submit", "-f", "testdata/configmap.yaml"}},
+		{"no-file", []string{"submit"}},
+		{"wrong-args", []string{"explain"}},
+		{"bad-flag", []string{"get", "--nope"}},
+		{"unknown-command", []string{"delete", "sleep-a"}},
+		{"help", []string{"--help"}},
+		{"help-submit", []string{"help", "submit"}},
+		{"help-get", []string{"get", "--help"}},
+		{"help-logs", []string{"logs", "--help"}},
+		{"help-rerun", []string{"rerun", "--help"}},
 	}
 	for _, tc := range cases {
 		for _, lang := range []string{"en", "ja"} {
 			t.Run(tc.name+"."+lang, func(t *testing.T) {
-				out, err := run(t, newFake(t), append(tc.args, "--lang", lang)...)
-				if err != nil {
-					out += "error: " + err.Error() + "\n"
-				}
+				out, _ := run(t, newFake(t), append([]string{"--lang", lang}, tc.args...)...)
 				golden(t, tc.name+"."+lang, out)
 			})
 		}
@@ -154,8 +180,8 @@ func TestSnapshots(t *testing.T) {
 
 func TestSubmitKeepsDefaultsServerSideAndRecordsCommit(t *testing.T) {
 	c := newFake(t)
-	if _, err := run(t, c, "submit", "-f", "testdata/submit.yaml", "-n", "tenant-research-b", "--user-id", "u-123"); err != nil {
-		t.Fatal(err)
+	if out, code := run(t, c, "submit", "-f", "testdata/submit.yaml", "-n", "tenant-research-b", "--user-id", "u-123"); code != 0 {
+		t.Fatal(out)
 	}
 	var aj v1alpha1.AIJob
 	if err := c.Get(context.Background(), client.ObjectKey{Namespace: "tenant-research-b", Name: "train-cnn"}, &aj); err != nil {
@@ -179,11 +205,11 @@ func TestSubmitKeepsDefaultsServerSideAndRecordsCommit(t *testing.T) {
 
 func TestRerunCopiesSpecNotStatus(t *testing.T) {
 	c := newFake(t)
-	if _, err := run(t, c, "rerun", "train-old", "-n", ns); err != nil {
-		t.Fatal(err)
+	if out, code := run(t, c, "rerun", "train-old", "-n", ns); code != 0 {
+		t.Fatal(out)
 	}
-	if _, err := run(t, c, "rerun", "train-old", "-n", ns); err != nil { // picks the next free name
-		t.Fatal(err)
+	if out, code := run(t, c, "rerun", "train-old", "-n", ns); code != 0 { // picks the next free name
+		t.Fatal(out)
 	}
 	var r2, r3 v1alpha1.AIJob
 	if err := c.Get(context.Background(), client.ObjectKey{Namespace: ns, Name: "train-old-r2"}, &r2); err != nil {
@@ -199,8 +225,8 @@ func TestRerunCopiesSpecNotStatus(t *testing.T) {
 
 func TestCancelSetsSpecCancel(t *testing.T) {
 	c := newFake(t)
-	if _, err := run(t, c, "cancel", "sleep-a", "-n", ns); err != nil {
-		t.Fatal(err)
+	if out, code := run(t, c, "cancel", "sleep-a", "-n", ns); code != 0 {
+		t.Fatal(out)
 	}
 	var aj v1alpha1.AIJob
 	_ = c.Get(context.Background(), client.ObjectKey{Namespace: ns, Name: "sleep-a"}, &aj)
@@ -210,24 +236,138 @@ func TestCancelSetsSpecCancel(t *testing.T) {
 }
 
 func TestLogsStreamsThePodOfTheAttempt(t *testing.T) {
-	out, err := run(t, newFake(t), "logs", "sleep-a", "-n", ns)
-	if err != nil {
-		t.Fatal(err)
-	}
+	out, code := run(t, newFake(t), "logs", "sleep-a", "-n", ns)
 	// The fake clientset answers every log request with "fake logs".
-	if out != "fake logs" {
-		t.Fatalf("got %q", out)
+	if code != 0 || out != "fake logs" {
+		t.Fatalf("exit %d, got %q", code, out)
 	}
-	_, err = run(t, newFake(t), "logs", "sleep-b", "-n", ns, "--lang", "ja")
-	if err == nil || !strings.Contains(err.Error(), "Pod が見つかりません") {
-		t.Fatalf("want localized no-Pod error, got %v", err)
+	out, code = run(t, newFake(t), "logs", "sleep-b", "-n", ns, "--lang", "ja")
+	if code == 0 || !strings.Contains(out, "Pod が見つかりません") {
+		t.Fatalf("want localized no-Pod error, got exit %d, %q", code, out)
 	}
 }
 
-func TestBadLang(t *testing.T) {
-	if _, err := run(t, newFake(t), "get", "--lang", "fr"); err == nil {
-		t.Fatal("unsupported --lang accepted")
+func TestLanguageSelection(t *testing.T) {
+	cases := []struct {
+		name string
+		env  map[string]string
+		args []string
+		want string
+		code int
+	}{
+		{"default is English", nil, []string{"get", "-n", "x"}, "No AIJobs in x.", 0},
+		{"NEXUS_LANG", map[string]string{"NEXUS_LANG": "ja"}, []string{"get", "-n", "x"}, "x に AIJob はありません。", 0},
+		{"locale", map[string]string{"LANG": "ja_JP.UTF-8"}, []string{"get", "-n", "x"}, "x に AIJob はありません。", 0},
+		{"flag beats the environment", map[string]string{"NEXUS_LANG": "ja"}, []string{"get", "-n", "x", "--lang=en"}, "No AIJobs in x.", 0},
+		{"unsupported flag", nil, []string{"get", "--lang", "fr"}, `error: unsupported language "fr"`, 1},
+		{"unsupported flag, Japanese environment", map[string]string{"NEXUS_LANG": "ja"}, []string{"get", "--lang", "fr"}, `エラー: 言語 "fr" には対応していません`, 1},
+		{"unsupported NEXUS_LANG", map[string]string{"NEXUS_LANG": "fr"}, []string{"get"}, `error: unsupported language "fr"`, 1},
 	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			out, code := runEnv(t, newFake(t), tc.env, tc.args...)
+			if code != tc.code || !strings.Contains(out, tc.want) {
+				t.Fatalf("exit %d, output %q; want exit %d and %q", code, out, tc.code, tc.want)
+			}
+		})
+	}
+}
+
+// TestNoHardcodedText parses the CLI and doctor sources and fails on
+// English text that bypasses the catalogs: words in a literal passed to a
+// print or error function, in a cobra text field, or as a flag description.
+func TestNoHardcodedText(t *testing.T) {
+	var files []string
+	for _, dir := range []string{".", "../../internal/doctor"} {
+		m, err := filepath.Glob(filepath.Join(dir, "*.go"))
+		if err != nil || len(m) == 0 {
+			t.Fatalf("no sources in %s: %v", dir, err)
+		}
+		files = append(files, m...)
+	}
+	fset := token.NewFileSet()
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		tree, err := parser.ParseFile(fset, f, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range hardcodedText(tree) {
+			t.Errorf("%s: %s is not in the message catalogs", fset.Position(bad.Pos()), bad.Value)
+		}
+	}
+}
+
+// TestHardcodedTextIsDetected makes sure the scan above can fail.
+func TestHardcodedTextIsDetected(t *testing.T) {
+	const src = `package p
+func f() {
+	fmt.Fprintln(w, "all good")
+	fmt.Fprintf(w, "%s: %s\\n", a, b)
+	_ = errors.New("it broke")
+	_ = &cobra.Command{Use: "get", Short: "List jobs"}
+	f.StringVar(&x, "name", "", "the name")
+}`
+	tree, err := parser.ParseFile(token.NewFileSet(), "p.go", strings.ReplaceAll(src, `\\n`, `\n`), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, l := range hardcodedText(tree) {
+		got = append(got, l.Value)
+	}
+	if want := `["all good" "it broke" "List jobs" "the name"]`; fmt.Sprint(got) != want {
+		t.Fatalf("got %v, want %s", got, want)
+	}
+}
+
+var (
+	verbRE = regexp.MustCompile(`%[-+# 0-9.]*[a-zA-Z]|\\[a-z]`)
+	wordRE = regexp.MustCompile(`[A-Za-z]{2,}`)
+)
+
+func hardcodedText(tree *ast.File) []*ast.BasicLit {
+	var bad []*ast.BasicLit
+	check := func(e ast.Expr) {
+		ast.Inspect(e, func(n ast.Node) bool {
+			if _, ok := n.(*ast.CallExpr); ok {
+				return false // e.g. a.msg("key", ...): checked on its own
+			}
+			if l, ok := n.(*ast.BasicLit); ok && l.Kind == token.STRING && wordRE.MatchString(verbRE.ReplaceAllString(l.Value, "")) {
+				bad = append(bad, l)
+			}
+			return true
+		})
+	}
+	ast.Inspect(tree, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.CallExpr:
+			sel, ok := n.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			pkg, _ := sel.X.(*ast.Ident)
+			name := sel.Sel.Name
+			switch {
+			case pkg != nil && (pkg.Name == "fmt" && !strings.HasPrefix(name, "Sprint") || pkg.Name == "errors" && name == "New" || pkg.Name == "io" && name == "WriteString"):
+				for _, arg := range n.Args {
+					check(arg)
+				}
+			case strings.HasSuffix(name, "Var") || strings.HasSuffix(name, "VarP") || name == "BoolP" || name == "String":
+				if len(n.Args) > 2 { // the last argument of a flag definition
+					check(n.Args[len(n.Args)-1])
+				}
+			}
+		case *ast.KeyValueExpr:
+			if k, ok := n.Key.(*ast.Ident); ok && (k.Name == "Short" || k.Name == "Long" || k.Name == "Example") {
+				check(n.Value)
+			}
+		}
+		return true
+	})
+	return bad
 }
 
 func TestDisplayWidth(t *testing.T) {

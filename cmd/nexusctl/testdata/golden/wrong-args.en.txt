@@ -1,0 +1,1 @@
+error: wrong number of arguments. Usage: nexusctl explain NAME [flags]

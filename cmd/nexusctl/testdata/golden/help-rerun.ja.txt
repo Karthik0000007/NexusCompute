@@ -1,0 +1,14 @@
+以前の AIJob と同じ spec（イメージ、設定、コミット）で新しい AIJob を作成する
+
+使い方:
+  nexusctl rerun NAME [flags]
+
+オプション:
+      --name NAME   新しい AIJob の NAME（省略時は <name>-r<n>）
+
+共通オプション:
+      --context CONTEXT       使用する kubeconfig の CONTEXT
+  -h, --help                  ヘルプを表示する
+      --kubeconfig FILE       kubeconfig の FILE
+      --lang en|ja            出力の言語 en|ja（省略時は NEXUS_LANG、ロケール、en の順に決める）
+  -n, --namespace NAMESPACE   テナントの NAMESPACE（例: tenant-research-a）

@@ -1,0 +1,15 @@
+YAML ファイルから AIJob を作成する（複数ドキュメント可）
+
+使い方:
+  nexusctl submit -f FILE [flags]
+
+オプション:
+  -f, --filename FILE   AIJob の YAML FILE（- は標準入力）
+      --user-id ID      ジョブに記録するユーザー ID。自己申告で、認証はしない（省略時は NEXUS_USER_ID）
+
+共通オプション:
+      --context CONTEXT       使用する kubeconfig の CONTEXT
+  -h, --help                  ヘルプを表示する
+      --kubeconfig FILE       kubeconfig の FILE
+      --lang en|ja            出力の言語 en|ja（省略時は NEXUS_LANG、ロケール、en の順に決める）
+  -n, --namespace NAMESPACE   テナントの NAMESPACE（例: tenant-research-a）

@@ -15,6 +15,7 @@ import (
 
 	v1alpha1 "github.com/Karthik0000007/NexusCompute/api/v1alpha1"
 	"github.com/Karthik0000007/NexusCompute/internal/accelerator"
+	"github.com/Karthik0000007/NexusCompute/internal/metrics"
 	"github.com/Karthik0000007/NexusCompute/internal/scheduler/policy"
 )
 
@@ -41,13 +42,16 @@ type Loop struct {
 	Interval time.Duration
 	Now      func() time.Time
 	Log      logr.Logger
-	// Decisions receives one JSON line per changed decision (for the
-	// simulator-vs-kind cross-check); nil disables it.
+	// Decisions receives one JSON line per changed decision and per job
+	// event (for the simulator-vs-kind cross-check); nil disables it.
 	Decisions io.Writer
+	// Metrics may be nil.
+	Metrics *metrics.Metrics
 
 	once    sync.Once
 	trigger chan struct{}
-	mu      sync.Mutex // serializes cycles and protects seq
+	mu      sync.Mutex // serializes cycles
+	logMu   sync.Mutex // protects seq and Decisions
 	seq     int64
 }
 
@@ -108,6 +112,12 @@ func (l *Loop) RunOnce(ctx context.Context) (CycleResult, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
+	// The cycle's time is taken before the first read: everything written by
+	// then is in the snapshot. Taken after the reads, it would be later than
+	// changes that the snapshot does not contain (found by Experiment G).
+	started := time.Now()
+	now := l.Now().UTC()
+	var jobsRead time.Duration
 	var in Inputs
 	var jobs v1alpha1.AIJobList
 	var queues v1alpha1.TenantQueueList
@@ -117,17 +127,24 @@ func (l *Loop) RunOnce(ctx context.Context) (CycleResult, error) {
 		if err := l.Reader.List(ctx, list); err != nil {
 			return CycleResult{}, err
 		}
+		if list == client.ObjectList(&jobs) {
+			jobsRead = time.Since(started)
+		}
 	}
 	in.Jobs, in.Queues, in.Nodes, in.Pods = jobs.Items, queues.Items, nodes.Items, pods.Items
 
-	now := l.Now().UTC()
 	snap, byID := Build(in, now, l.Accels)
+	l.Metrics.Cluster(snap, countPhases(in.Jobs))
 	res := CycleResult{Pending: len(snap.Pending)}
 	if len(snap.Pending) == 0 {
 		return res, nil
 	}
 
-	for _, d := range policy.Admit(l.Policy, snap) {
+	policyStart := time.Now()
+	decisions := policy.Admit(l.Policy, snap)
+	policyTime := time.Since(policyStart)
+	defer func() { l.Metrics.Cycle(l.Policy.Name, policyTime, time.Since(started)) }()
+	for _, d := range decisions {
 		aj := byID[d.Job]
 		next := v1alpha1.AdmissionStatus{
 			Reason:        string(d.Reason),
@@ -163,7 +180,9 @@ func (l *Loop) RunOnce(ctx context.Context) (CycleResult, error) {
 			return res, err
 		}
 		res.Patched++
-		l.logDecision(now, aj, d)
+		l.logDecision(now, jobsRead, aj, d)
+		l.Metrics.Decision(l.Policy.Name, string(TenantOf(aj.Namespace)), d.Reason,
+			aj.Status.Attempt == 1, max(0, now.Sub(aj.CreationTimestamp.Time)))
 	}
 	return res, nil
 }
@@ -187,20 +206,54 @@ type decisionLine struct {
 	Attempt  int32  `json:"attempt"`
 	Admitted bool   `json:"admitted"`
 	Node     string `json:"node,omitempty"`
-	Reason   string `json:"reason"`
-	Position int32  `json:"position"`
+	Reason   string `json:"reason,omitempty"`
+	Position int32  `json:"position,omitempty"`
 	Policy   string `json:"policy"`
+	// ReadMS is how long after T the cycle had read the AIJobs: a change
+	// in that window may or may not be in its snapshot.
+	ReadMS int64 `json:"read_ms,omitempty"`
 }
 
-func (l *Loop) logDecision(now time.Time, aj *v1alpha1.AIJob, d policy.Decision) {
+func (l *Loop) logDecision(now time.Time, read time.Duration, aj *v1alpha1.AIJob, d policy.Decision) {
+	l.writeLine(decisionLine{
+		Kind: "admission", T: now.Format(time.RFC3339Nano), Job: string(d.Job),
+		Attempt: aj.Status.Attempt, Admitted: d.Admitted, Node: d.Node, Reason: string(d.Reason),
+		Position: d.QueuePosition, Policy: l.Policy.Name, ReadMS: read.Milliseconds(),
+	})
+}
+
+// Job events in the decision log. Together with the admissions they are
+// everything the simulator needs to replay a kind run.
+const (
+	EventQueued   = "queued"   // the job (or its next attempt) entered the queue
+	EventReleased = "released" // the job no longer holds quota
+)
+
+// JobEvent logs that a job entered the queue or released its resources.
+// The reconciler calls it right after the status write that did so.
+func (l *Loop) JobEvent(event string, aj *v1alpha1.AIJob) {
+	l.writeLine(decisionLine{Kind: event, T: time.Now().UTC().Format(time.RFC3339Nano),
+		Job: string(JobID(aj)), Attempt: aj.Status.Attempt, Policy: l.Policy.Name})
+}
+
+func (l *Loop) writeLine(line decisionLine) {
 	if l.Decisions == nil {
 		return
 	}
+	l.logMu.Lock()
+	defer l.logMu.Unlock()
 	l.seq++
-	b, _ := json.Marshal(decisionLine{
-		Kind: "admission", Seq: l.seq, T: now.Format(time.RFC3339Nano), Job: string(d.Job),
-		Attempt: aj.Status.Attempt, Admitted: d.Admitted, Node: d.Node, Reason: string(d.Reason),
-		Position: d.QueuePosition, Policy: l.Policy.Name,
-	})
+	line.Seq = l.seq
+	b, _ := json.Marshal(line)
 	_, _ = l.Decisions.Write(append(b, '\n'))
+}
+
+func countPhases(jobs []v1alpha1.AIJob) map[metrics.PhaseCount]int {
+	out := map[metrics.PhaseCount]int{}
+	for i := range jobs {
+		if p := jobs[i].Status.Phase; p != "" {
+			out[metrics.PhaseCount{Tenant: string(TenantOf(jobs[i].Namespace)), Phase: p}]++
+		}
+	}
+	return out
 }

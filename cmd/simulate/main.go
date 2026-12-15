@@ -5,21 +5,18 @@
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"text/tabwriter"
 	"time"
 
+	"github.com/Karthik0000007/NexusCompute/internal/benchout"
 	"github.com/Karthik0000007/NexusCompute/simulator"
 )
-
-const defaultHardware = "Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)"
 
 type meta struct {
 	Experiment   string                       `json:"experiment"`
@@ -45,7 +42,7 @@ func main() {
 	seeds := flag.Int("seeds", 10, "number of seeds (1..N)")
 	jobs := flag.Int("jobs", 400, "jobs per trace")
 	out := flag.String("out", "bench/results", "results root directory")
-	hw := flag.String("hardware", defaultHardware, "hardware line recorded in meta.json")
+	hw := flag.String("hardware", benchout.Hardware, "hardware line recorded in meta.json")
 	flag.Parse()
 
 	if err := run(*exp, *trace, *seeds, *jobs, *out, *hw); err != nil {
@@ -85,7 +82,7 @@ func run(exp, trace string, nSeeds, jobs int, outRoot, hw string) error {
 	}
 	wall := time.Since(start)
 
-	commit, dirty := gitState()
+	commit, dirty := benchout.GitState()
 	dir := filepath.Join(outRoot, exp, time.Now().UTC().Format("2006-01-02")+"-"+commit)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -103,11 +100,7 @@ func run(exp, trace string, nSeeds, jobs int, outRoot, hw string) error {
 		GoVersion: runtime.Version(), OSArch: runtime.GOOS + "/" + runtime.GOARCH, Hardware: hw,
 		Seeds: seeds, JobsPerTrace: jobs, Clusters: clusters, Traces: traces, Setups: setups, WallSeconds: wall.Seconds(),
 	}
-	if err := writeFile(filepath.Join(dir, "meta.json"), func(f *os.File) error {
-		enc := json.NewEncoder(f)
-		enc.SetIndent("", "  ")
-		return enc.Encode(md)
-	}); err != nil {
+	if err := benchout.WriteJSON(filepath.Join(dir, "meta.json"), md); err != nil {
 		return err
 	}
 
@@ -135,13 +128,4 @@ func writeFile(path string, write func(*os.File) error) error {
 		return err
 	}
 	return f.Close()
-}
-
-func gitState() (string, bool) {
-	out, err := exec.Command("git", "rev-parse", "--short", "HEAD").Output()
-	if err != nil {
-		return "nogit", true
-	}
-	st, _ := exec.Command("git", "status", "--porcelain").Output()
-	return strings.TrimSpace(string(out)), len(strings.TrimSpace(string(st))) > 0
 }

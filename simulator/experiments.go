@@ -47,9 +47,11 @@ func Experiment(id, trace string) ([]Setup, error) {
 		if trace != "" {
 			combos = []tc{{trace, "gpu-pool"}, {trace, "default"}}
 		}
+		// Each placer runs under strict FIFO, where a blocked head job hides
+		// most placement effects, and under DRF, which backfills.
 		var out []Setup
 		for _, c := range combos {
-			for _, p := range []string{"fifo", "best-fit", "gpu-match"} {
+			for _, p := range []string{"fifo", "best-fit", "gpu-match", "drf", "drf/best-fit", "drf/gpu-match"} {
 				out = append(out, Setup{Name: c.trace + "@" + c.cluster + "/" + p, Trace: c.trace, Policy: p, Quota: "none", Cluster: c.cluster})
 			}
 		}

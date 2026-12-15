@@ -12,6 +12,7 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -329,6 +330,9 @@ func TestCrashAfterChildCreateLeavesOneJob(t *testing.T) {
 	aj := h.expectPhase("crashy", v1alpha1.PhaseAdmitted)
 	if aj.Status.Attempt != 1 || len(aj.Status.Attempts) != 1 || aj.Status.Attempts[0].JobName != "crashy-a1" {
 		t.Fatalf("adopted status wrong: attempt %d, attempts %+v", aj.Status.Attempt, aj.Status.Attempts)
+	}
+	if !meta.IsStatusConditionTrue(aj.Status.Conditions, v1alpha1.ConditionAdmitted) {
+		t.Fatalf("adopting a child must set the Admitted condition: %+v", aj.Status.Conditions)
 	}
 }
 

@@ -22,6 +22,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
+	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
 	v1alpha1 "github.com/Karthik0000007/NexusCompute/api/v1alpha1"
@@ -29,6 +30,7 @@ import (
 	"github.com/Karthik0000007/NexusCompute/internal/admission"
 	"github.com/Karthik0000007/NexusCompute/internal/controller"
 	"github.com/Karthik0000007/NexusCompute/internal/fault"
+	"github.com/Karthik0000007/NexusCompute/internal/metrics"
 	"github.com/Karthik0000007/NexusCompute/internal/records"
 	"github.com/Karthik0000007/NexusCompute/internal/scheduler/policy"
 )
@@ -79,6 +81,7 @@ func main() {
 	must(err)
 
 	accels := accelerator.Default()
+	mx := metrics.New(ctrlmetrics.Registry)
 	loop := &admission.Loop{
 		Reader:   mgr.GetAPIReader(),
 		Writer:   mgr.GetClient(),
@@ -86,6 +89,7 @@ func main() {
 		Accels:   []accelerator.Accelerator(accels),
 		Interval: *interval,
 		Log:      ctrl.Log.WithName("admission"),
+		Metrics:  mx,
 	}
 	if *decisionLog {
 		loop.Decisions = os.Stdout
@@ -114,6 +118,8 @@ func main() {
 		Accels:    accels,
 		Admission: loop,
 		Records:   store,
+		Metrics:   mx,
+		JobEvent:  loop.JobEvent,
 		Fault: fault.FromEnv(os.Getenv, func(point string) {
 			// The injected crash: exit at once, without cleanup, the way a
 			// killed process would.

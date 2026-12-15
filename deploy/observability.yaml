@@ -1,0 +1,36 @@
+# Prometheus and Grafana for `make obs-up`, started only when needed.
+#
+# They run as containers next to the kind cluster, not inside it: on an 8 GB
+# laptop that saves loading a 1.5 GB image into a kind node, keeps their load
+# off the cluster under test, and keeps them up while a worker is paused.
+# Both ports listen on this machine only. Grafana allows anonymous read
+# access and has login disabled.
+name: nexus-obs
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d"]
+    volumes:
+    - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [kind]
+    mem_limit: 256m
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+    - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    - ./grafana/en:/dashboards/en:ro
+    - ./grafana/ja:/dashboards/ja:ro
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [kind]
+    mem_limit: 512m
+networks:
+  kind:
+    external: true

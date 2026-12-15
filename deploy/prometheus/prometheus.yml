@@ -1,0 +1,9 @@
+# Scrapes the NexusCompute manager through its NodePort on the kind
+# control-plane node. Prometheus runs next to the cluster, on kind's Docker
+# network (deploy/observability.yaml).
+global:
+  scrape_interval: 5s
+scrape_configs:
+- job_name: nexus-manager
+  static_configs:
+  - targets: ["nexus-control-plane:30080"]

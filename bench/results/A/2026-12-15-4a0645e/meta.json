@@ -1,9 +1,9 @@
 {
-  "experiment": "B",
+  "experiment": "A",
   "environment": "simulated",
-  "date_utc": "2026-12-14T05:58:33Z",
-  "command": "go run ./cmd/simulate -exp B -seeds 10",
-  "commit": "1ddb866",
+  "date_utc": "2026-12-15T13:06:32Z",
+  "command": "go run ./cmd/simulate -exp A -trace mixed-3tenants -seeds 10",
+  "commit": "4a0645e",
   "dirty": true,
   "go_version": "go1.26.12",
   "os_arch": "windows/amd64",
@@ -50,15 +50,15 @@
     ]
   },
   "traces": {
-    "fair-3tenants@": {
-      "arrivals_per_min": 0.04304459985186923,
+    "mixed-3tenants@": {
+      "arrivals_per_min": 0.06637908964857792,
       "duration_sigma": 0.6,
       "offered_gpu_load": 0.9,
       "standard_share": 0.8,
       "tenants": [
         {
           "Tenant": "a",
-          "Share": 0.7142857142857143,
+          "Share": 0.4,
           "Types": [
             {
               "Type": "gpu-1",
@@ -84,7 +84,7 @@
         },
         {
           "Tenant": "b",
-          "Share": 0.14285714285714285,
+          "Share": 0.35,
           "Types": [
             {
               "Type": "gpu-1",
@@ -110,7 +110,7 @@
         },
         {
           "Tenant": "c",
-          "Share": 0.14285714285714285,
+          "Share": 0.25,
           "Types": [
             {
               "Type": "small-cpu",
@@ -131,33 +131,40 @@
   },
   "setups": [
     {
-      "Name": "fifo-noquota",
-      "Trace": "fair-3tenants",
+      "Name": "fifo",
+      "Trace": "mixed-3tenants",
       "Policy": "fifo",
       "Quota": "none",
       "Cluster": ""
     },
     {
-      "Name": "fifo-equal-quota",
-      "Trace": "fair-3tenants",
-      "Policy": "fifo",
-      "Quota": "equal",
-      "Cluster": ""
-    },
-    {
-      "Name": "fifo-weighted-quota",
-      "Trace": "fair-3tenants",
-      "Policy": "fifo",
-      "Quota": "weighted",
+      "Name": "priority-aging",
+      "Trace": "mixed-3tenants",
+      "Policy": "priority-aging",
+      "Quota": "none",
       "Cluster": ""
     },
     {
       "Name": "drf",
-      "Trace": "fair-3tenants",
+      "Trace": "mixed-3tenants",
       "Policy": "drf",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "best-fit",
+      "Trace": "mixed-3tenants",
+      "Policy": "best-fit",
+      "Quota": "none",
+      "Cluster": ""
+    },
+    {
+      "Name": "gpu-match",
+      "Trace": "mixed-3tenants",
+      "Policy": "gpu-match",
       "Quota": "none",
       "Cluster": ""
     }
   ],
-  "wall_seconds": 27.0743576
+  "wall_seconds": 31.8068477
 }

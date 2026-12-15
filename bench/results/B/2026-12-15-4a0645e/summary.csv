@@ -23,8 +23,8 @@ B,fair-3tenants,fifo-noquota,wait_median_a_min,380.0417,0.0000,1368.7500,10
 B,fair-3tenants,fifo-noquota,wait_median_b_min,335.7167,0.0000,1381.6833,10
 B,fair-3tenants,fifo-noquota,wait_median_c_min,339.8667,0.0000,1349.2000,10
 B,fair-3tenants,fifo-noquota,admit_calls,799.0000,798.0000,800.0000,10
-B,fair-3tenants,fifo-noquota,decision_p50_us,5.0020,2.9310,9.2630,10
-B,fair-3tenants,fifo-noquota,decision_p95_us,9.1265,5.8740,12.2340,10
+B,fair-3tenants,fifo-noquota,decision_p50_us,6.9740,4.2460,13.7930,10
+B,fair-3tenants,fifo-noquota,decision_p95_us,14.7640,7.3440,20.1360,10
 B,fair-3tenants,fifo-equal-quota,jobs,400.0000,400.0000,400.0000,10
 B,fair-3tenants,fifo-equal-quota,completed,373.5000,368.0000,381.0000,10
 B,fair-3tenants,fifo-equal-quota,unfinished,26.5000,19.0000,32.0000,10
@@ -49,8 +49,8 @@ B,fair-3tenants,fifo-equal-quota,wait_median_a_min,261.5500,80.1333,625.4667,10
 B,fair-3tenants,fifo-equal-quota,wait_median_b_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,fifo-equal-quota,wait_median_c_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,fifo-equal-quota,admit_calls,773.5000,768.0000,780.0000,10
-B,fair-3tenants,fifo-equal-quota,decision_p50_us,13.4155,8.3420,20.5890,10
-B,fair-3tenants,fifo-equal-quota,decision_p95_us,23.3385,15.7310,43.1540,10
+B,fair-3tenants,fifo-equal-quota,decision_p50_us,15.6460,9.0020,30.5420,10
+B,fair-3tenants,fifo-equal-quota,decision_p95_us,29.6620,18.8870,59.8230,10
 B,fair-3tenants,fifo-weighted-quota,jobs,400.0000,400.0000,400.0000,10
 B,fair-3tenants,fifo-weighted-quota,completed,367.5000,360.0000,377.0000,10
 B,fair-3tenants,fifo-weighted-quota,unfinished,32.5000,23.0000,40.0000,10
@@ -75,8 +75,8 @@ B,fair-3tenants,fifo-weighted-quota,wait_median_a_min,0.0000,0.0000,4.1500,10
 B,fair-3tenants,fifo-weighted-quota,wait_median_b_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,fifo-weighted-quota,wait_median_c_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,fifo-weighted-quota,admit_calls,767.5000,760.0000,776.0000,10
-B,fair-3tenants,fifo-weighted-quota,decision_p50_us,10.8380,6.6350,15.4380,10
-B,fair-3tenants,fifo-weighted-quota,decision_p95_us,15.9615,11.1920,20.0850,10
+B,fair-3tenants,fifo-weighted-quota,decision_p50_us,14.9635,7.8010,17.0250,10
+B,fair-3tenants,fifo-weighted-quota,decision_p95_us,25.0450,12.6100,57.6080,10
 B,fair-3tenants,drf,jobs,400.0000,400.0000,400.0000,10
 B,fair-3tenants,drf,completed,400.0000,400.0000,400.0000,10
 B,fair-3tenants,drf,unfinished,0.0000,0.0000,0.0000,10
@@ -101,5 +101,5 @@ B,fair-3tenants,drf,wait_median_a_min,0.0000,0.0000,59.1500,10
 B,fair-3tenants,drf,wait_median_b_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,drf,wait_median_c_min,0.0000,0.0000,0.0000,10
 B,fair-3tenants,drf,admit_calls,800.0000,799.0000,800.0000,10
-B,fair-3tenants,drf,decision_p50_us,7.0910,3.9100,13.0660,10
-B,fair-3tenants,drf,decision_p95_us,16.0715,7.9670,22.0330,10
+B,fair-3tenants,drf,decision_p50_us,7.9075,4.2870,14.8430,10
+B,fair-3tenants,drf,decision_p95_us,19.6465,8.4150,26.5660,10

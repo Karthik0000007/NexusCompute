@@ -1,9 +1,9 @@
 {
   "experiment": "D",
   "environment": "simulated",
-  "date_utc": "2026-12-14T05:59:20Z",
+  "date_utc": "2026-12-15T13:08:49Z",
   "command": "go run ./cmd/simulate -exp D -seeds 10",
-  "commit": "1ddb866",
+  "commit": "4a0645e",
   "dirty": true,
   "go_version": "go1.26.12",
   "os_arch": "windows/amd64",
@@ -314,6 +314,27 @@
       "Cluster": "gpu-pool"
     },
     {
+      "Name": "gpu-frag@gpu-pool/drf",
+      "Trace": "gpu-frag",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/drf/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
+      "Name": "gpu-frag@gpu-pool/drf/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "drf/gpu-match",
+      "Quota": "none",
+      "Cluster": "gpu-pool"
+    },
+    {
       "Name": "gpu-frag@default/fifo",
       "Trace": "gpu-frag",
       "Policy": "fifo",
@@ -331,6 +352,27 @@
       "Name": "gpu-frag@default/gpu-match",
       "Trace": "gpu-frag",
       "Policy": "gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf",
+      "Trace": "gpu-frag",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf/best-fit",
+      "Trace": "gpu-frag",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "gpu-frag@default/drf/gpu-match",
+      "Trace": "gpu-frag",
+      "Policy": "drf/gpu-match",
       "Quota": "none",
       "Cluster": "default"
     },
@@ -354,7 +396,28 @@
       "Policy": "gpu-match",
       "Quota": "none",
       "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf/best-fit",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf/best-fit",
+      "Quota": "none",
+      "Cluster": "default"
+    },
+    {
+      "Name": "mixed-3tenants@default/drf/gpu-match",
+      "Trace": "mixed-3tenants",
+      "Policy": "drf/gpu-match",
+      "Quota": "none",
+      "Cluster": "default"
     }
   ],
-  "wall_seconds": 46.4408465
+  "wall_seconds": 107.5220203
 }

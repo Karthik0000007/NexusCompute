@@ -1,0 +1,77 @@
+{
+  "Now": "2026-12-15T12:30:40.011426Z",
+  "Nodes": [
+    {
+      "Name": "nexus-control-plane",
+      "Ready": false,
+      "Allocatable": {
+        "cpu": 16000,
+        "memory": 5159337984
+      },
+      "Allocated": {
+        "cpu": 1020,
+        "memory": 421527552
+      }
+    },
+    {
+      "Name": "nexus-worker",
+      "Ready": true,
+      "Allocatable": {
+        "cpu": 16000,
+        "memory": 5159337984,
+        "sim.karthik0000007.github.io/gpu": 4
+      },
+      "Allocated": {
+        "cpu": 100,
+        "memory": 52428800
+      }
+    },
+    {
+      "Name": "nexus-worker2",
+      "Ready": true,
+      "Allocatable": {
+        "cpu": 16000,
+        "memory": 5159337984,
+        "sim.karthik0000007.github.io/gpu": 2
+      },
+      "Allocated": {
+        "cpu": 100,
+        "memory": 52428800
+      }
+    }
+  ],
+  "Tenants": {
+    "research-a": {
+      "ID": "research-a",
+      "Quota": {
+        "cpu": 4000,
+        "memory": 8589934592,
+        "sim.karthik0000007.github.io/gpu": 2
+      },
+      "Weight": 1,
+      "Used": {}
+    },
+    "research-b": {
+      "ID": "research-b",
+      "Quota": {
+        "cpu": 4000,
+        "memory": 8589934592,
+        "sim.karthik0000007.github.io/gpu": 4
+      },
+      "Weight": 2,
+      "Used": {}
+    },
+    "research-c": {
+      "ID": "research-c",
+      "Quota": {
+        "cpu": 2000,
+        "memory": 4294967296,
+        "sim.karthik0000007.github.io/gpu": 2
+      },
+      "Weight": 1,
+      "Used": {}
+    }
+  },
+  "Pending": null,
+  "Running": null
+}

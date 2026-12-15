@@ -1,0 +1,11 @@
+{
+  "experiment": "tests",
+  "environment": "tests",
+  "date_utc": "2026-12-15T13:17:24Z",
+  "command": "make test-report E2E=1",
+  "commit": "4a0645e",
+  "dirty": true,
+  "go_version": "go1.26.12",
+  "os_arch": "windows/amd64",
+  "hardware": "Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)"
+}

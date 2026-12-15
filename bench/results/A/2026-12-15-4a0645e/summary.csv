@@ -23,8 +23,8 @@ A,mixed-3tenants,fifo,wait_median_a_min,394.4917,0.0000,1489.1833,10
 A,mixed-3tenants,fifo,wait_median_b_min,405.0833,0.0000,1514.4167,10
 A,mixed-3tenants,fifo,wait_median_c_min,431.5667,0.0000,1522.1333,10
 A,mixed-3tenants,fifo,admit_calls,799.5000,798.0000,800.0000,10
-A,mixed-3tenants,fifo,decision_p50_us,6.5920,3.0050,12.2060,10
-A,mixed-3tenants,fifo,decision_p95_us,10.2245,5.6410,18.9390,10
+A,mixed-3tenants,fifo,decision_p50_us,9.6120,4.3760,19.0350,10
+A,mixed-3tenants,fifo,decision_p95_us,19.2705,7.8700,80.5870,10
 A,mixed-3tenants,priority-aging,jobs,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,priority-aging,completed,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,priority-aging,unfinished,0.0000,0.0000,0.0000,10
@@ -49,8 +49,8 @@ A,mixed-3tenants,priority-aging,wait_median_a_min,0.0000,0.0000,30.4500,10
 A,mixed-3tenants,priority-aging,wait_median_b_min,0.0000,0.0000,0.0000,10
 A,mixed-3tenants,priority-aging,wait_median_c_min,0.0000,0.0000,0.0000,10
 A,mixed-3tenants,priority-aging,admit_calls,799.0000,797.0000,800.0000,10
-A,mixed-3tenants,priority-aging,decision_p50_us,5.3905,3.2520,11.2410,10
-A,mixed-3tenants,priority-aging,decision_p95_us,9.8175,5.5700,20.2670,10
+A,mixed-3tenants,priority-aging,decision_p50_us,6.7400,5.0560,15.7670,10
+A,mixed-3tenants,priority-aging,decision_p95_us,13.6970,8.1580,40.7760,10
 A,mixed-3tenants,drf,jobs,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,drf,completed,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,drf,unfinished,0.0000,0.0000,0.0000,10
@@ -75,8 +75,8 @@ A,mixed-3tenants,drf,wait_median_a_min,0.0000,0.0000,17.9500,10
 A,mixed-3tenants,drf,wait_median_b_min,0.0000,0.0000,0.0000,10
 A,mixed-3tenants,drf,wait_median_c_min,0.0000,0.0000,0.0000,10
 A,mixed-3tenants,drf,admit_calls,799.0000,797.0000,800.0000,10
-A,mixed-3tenants,drf,decision_p50_us,7.4010,3.9530,12.8150,10
-A,mixed-3tenants,drf,decision_p95_us,14.0085,8.3140,35.2800,10
+A,mixed-3tenants,drf,decision_p50_us,10.4885,5.0360,18.1640,10
+A,mixed-3tenants,drf,decision_p95_us,19.3175,9.6250,52.3290,10
 A,mixed-3tenants,best-fit,jobs,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,best-fit,completed,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,best-fit,unfinished,0.0000,0.0000,0.0000,10
@@ -101,8 +101,8 @@ A,mixed-3tenants,best-fit,wait_median_a_min,397.8417,0.0000,1795.8333,10
 A,mixed-3tenants,best-fit,wait_median_b_min,422.3917,0.0000,1830.9500,10
 A,mixed-3tenants,best-fit,wait_median_c_min,431.8917,0.0000,1826.2667,10
 A,mixed-3tenants,best-fit,admit_calls,799.5000,798.0000,800.0000,10
-A,mixed-3tenants,best-fit,decision_p50_us,5.6490,3.7390,13.7510,10
-A,mixed-3tenants,best-fit,decision_p95_us,11.7575,5.8590,20.4960,10
+A,mixed-3tenants,best-fit,decision_p50_us,9.8705,4.1600,19.1280,10
+A,mixed-3tenants,best-fit,decision_p95_us,19.2295,8.8080,41.2760,10
 A,mixed-3tenants,gpu-match,jobs,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,gpu-match,completed,400.0000,400.0000,400.0000,10
 A,mixed-3tenants,gpu-match,unfinished,0.0000,0.0000,0.0000,10
@@ -127,5 +127,5 @@ A,mixed-3tenants,gpu-match,wait_median_a_min,398.9000,0.0000,1798.5000,10
 A,mixed-3tenants,gpu-match,wait_median_b_min,422.6333,0.0000,1830.9500,10
 A,mixed-3tenants,gpu-match,wait_median_c_min,431.8917,0.0000,1831.9333,10
 A,mixed-3tenants,gpu-match,admit_calls,800.0000,798.0000,800.0000,10
-A,mixed-3tenants,gpu-match,decision_p50_us,5.8650,3.7500,13.8780,10
-A,mixed-3tenants,gpu-match,decision_p95_us,12.3135,5.7970,21.0340,10
+A,mixed-3tenants,gpu-match,decision_p50_us,7.6715,3.9240,16.3280,10
+A,mixed-3tenants,gpu-match,decision_p95_us,15.7570,7.9840,34.2800,10

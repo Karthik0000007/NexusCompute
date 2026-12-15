@@ -1,0 +1,1 @@
+エラー: "delete" というコマンドはありません（nexusctl --help を参照）

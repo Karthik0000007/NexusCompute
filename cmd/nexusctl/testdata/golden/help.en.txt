@@ -1,0 +1,23 @@
+Submit and inspect AI jobs on a NexusCompute cluster
+
+Usage:
+  nexusctl [flags]
+
+Commands:
+  cancel      Stop an AIJob; its record and history are kept
+  describe    Print the AIJob's spec and raw status as YAML
+  doctor      Check Docker, kind, the cluster version and simulated GPUs, and print a fix for each problem
+  explain     Explain in plain language why an AIJob is waiting, running, retrying or finished
+  get         List AIJobs with their phase, attempt, node and reason
+  logs        Print the workload's output for an attempt (default: the current one)
+  rerun       Create a new AIJob with the same spec (image, config, commit) as an earlier one
+  submit      Create AIJobs from a YAML file (several documents allowed)
+
+Options:
+      --context CONTEXT       kubeconfig CONTEXT to use
+  -h, --help                  show help
+      --kubeconfig FILE       kubeconfig FILE
+      --lang en|ja            output language, en|ja (default: NEXUS_LANG, then the locale, then en)
+  -n, --namespace NAMESPACE   tenant NAMESPACE, e.g. tenant-research-a
+
+Use "nexusctl COMMAND --help" for more about a command.

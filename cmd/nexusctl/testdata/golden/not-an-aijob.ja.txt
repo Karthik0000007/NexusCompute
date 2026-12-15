@@ -1,0 +1,1 @@
+エラー: ConfigMap/settings は AIJob ではありません（apiVersion v1）

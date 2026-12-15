@@ -1,0 +1,1 @@
+エラー: オプションが正しくありません: unknown flag: --nope（nexusctl get --help を参照）

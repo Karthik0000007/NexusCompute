@@ -1,0 +1,5 @@
+[FAIL] Docker daemon: not reachable
+       fix: Start Docker Desktop and wait until the engine is running.
+[ OK ] kind on PATH: /usr/bin/kind
+[ OK ] kubectl on PATH: /usr/bin/kubectl
+error: doctor found problems

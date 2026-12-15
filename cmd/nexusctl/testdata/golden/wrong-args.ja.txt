@@ -1,0 +1,1 @@
+エラー: 引数の数が正しくありません。使い方: nexusctl explain NAME [flags]

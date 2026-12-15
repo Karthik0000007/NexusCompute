@@ -1,0 +1,14 @@
+Create a new AIJob with the same spec (image, config, commit) as an earlier one
+
+Usage:
+  nexusctl rerun NAME [flags]
+
+Options:
+      --name NAME   NAME of the new AIJob (default: <name>-r<n>)
+
+Global options:
+      --context CONTEXT       kubeconfig CONTEXT to use
+  -h, --help                  show help
+      --kubeconfig FILE       kubeconfig FILE
+      --lang en|ja            output language, en|ja (default: NEXUS_LANG, then the locale, then en)
+  -n, --namespace NAMESPACE   tenant NAMESPACE, e.g. tenant-research-a

@@ -1,0 +1,14 @@
+List AIJobs with their phase, attempt, node and reason
+
+Usage:
+  nexusctl get [NAME] [flags]
+
+Options:
+  -A, --all-namespaces   list AIJobs in every Namespace
+
+Global options:
+      --context CONTEXT       kubeconfig CONTEXT to use
+  -h, --help                  show help
+      --kubeconfig FILE       kubeconfig FILE
+      --lang en|ja            output language, en|ja (default: NEXUS_LANG, then the locale, then en)
+  -n, --namespace NAMESPACE   tenant NAMESPACE, e.g. tenant-research-a

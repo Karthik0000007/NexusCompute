@@ -1,1 +1,1 @@
-error: AIJob tenant-research-a/nope が見つかりません。
+エラー: AIJob tenant-research-a/nope が見つかりません。

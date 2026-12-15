@@ -1,0 +1,23 @@
+NexusCompute クラスタに AI ジョブを投入し、状態を確認する
+
+使い方:
+  nexusctl [flags]
+
+コマンド:
+  cancel      AIJob を止める（記録と履歴は残る）
+  describe    AIJob の spec と status を YAML のまま表示する
+  doctor      Docker、kind、クラスタのバージョン、模擬 GPU を点検し、問題ごとに対処法を表示する
+  explain     AIJob が待機・実行・再試行・終了している理由を文章で説明する
+  get         AIJob の一覧をフェーズ、試行、ノード、理由とともに表示する
+  logs        ワークロードの出力を表示する（省略時は現在の試行）
+  rerun       以前の AIJob と同じ spec（イメージ、設定、コミット）で新しい AIJob を作成する
+  submit      YAML ファイルから AIJob を作成する（複数ドキュメント可）
+
+オプション:
+      --context CONTEXT       使用する kubeconfig の CONTEXT
+  -h, --help                  ヘルプを表示する
+      --kubeconfig FILE       kubeconfig の FILE
+      --lang en|ja            出力の言語 en|ja（省略時は NEXUS_LANG、ロケール、en の順に決める）
+  -n, --namespace NAMESPACE   テナントの NAMESPACE（例: tenant-research-a）
+
+各コマンドの詳細は「nexusctl COMMAND --help」で確認できます。

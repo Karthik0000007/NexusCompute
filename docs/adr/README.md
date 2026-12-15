@@ -13,5 +13,5 @@ Each record states the problem, the options, the decision, what it costs and its
 | [0007](0007-tenancy-model.md) | Namespace per tenant, TenantQueue, two priority classes | Accepted |
 | [0008](0008-neutral-status-bilingual-rendering.md) | Store neutral, render en/ja at display time | Accepted |
 | [0009](0009-records-minimal-personal-data.md) | PostgreSQL attempt records with minimal personal data | Accepted |
-| 0010 | Default scheduling policy (from Experiment A) | Planned, 18 Dec |
+| [0010](0010-default-policy.md) | DRF with first-fit as the default policy | Accepted |
 | [0011](0011-workload-choices.md) | Workload choices for an 8 GB laptop | Accepted |

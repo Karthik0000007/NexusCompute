@@ -1,6 +1,6 @@
 # Benchmark plan
 
-Status: design 14 Dec 2026, updated the same day after the first M2 runs (changes are marked *M2*). Every number in the README comes from a command below, with its date, run count and hardware line, and its CSV is committed under `bench/results/`. Target values never appear in a results column. Simulated results are labelled "simulated".
+Status: design 14 Dec 2026, updated the same day after the first M2 runs (changes are marked *M2*) and on 15 Dec when Experiments C and G were built (*M7*). Every number in the README comes from a command below, with its date, run count and hardware line, and its CSV is committed under `bench/results/`. Target values never appear in a results column. Simulated results are labelled "simulated".
 
 ## Experiments
 
@@ -9,7 +9,7 @@ Status: design 14 Dec 2026, updated the same day after the first M2 runs (change
 | A | Where does each policy win and lose on one mixed trace? | `make bench-sched TRACE=mixed-3tenants SEEDS=10` | 10 seeds × 5 presets | simulated |
 | B | Can one team take over the cluster? | `make bench-fair SEEDS=10` | 10 seeds × 4 setups | simulated |
 | C | Do jobs recover without duplicates? | `make e2e-failures` | 3 runs per scenario | kind (real Kubernetes, simulated GPUs) |
-| D | Does GPU-count match beat best-fit on stranded GPUs? | `make bench-place SEEDS=10` | 10 seeds × 3 placers × 3 (trace, cluster) pairs | simulated |
+| D | Does GPU-count match beat best-fit on stranded GPUs? | `make bench-place SEEDS=10` | 10 seeds × 3 placers × 2 orderers (strict FIFO, DRF; *M7*) × 3 (trace, cluster) pairs | simulated |
 | E | Serving under load | not run by 18 Dec 2026 | — | — |
 | F | Is the Japanese interface complete? | `go test ./internal/i18n/... ./internal/explain/... ./cmd/nexusctl/...` | — | tests |
 | G | Does kind make the same admissions as the simulator? | `make bench-crosscheck JOBS=50` | 1 run | kind vs replay |
@@ -69,10 +69,11 @@ Experiment B's four setups:
 | Unplaceable queued jobs | Time-average number of pending jobs with reason `NoFittingNode`. Under strict policies, jobs behind a blocked head get `WaitingBehindHead` and are not counted. |
 | Jain's index | `J = (Σx)² / (n Σx²)` over tenants that have pending or running work, where `x` is the tenant's weighted dominant share. Computed every 10 simulated minutes; the median and minimum over time are reported |
 | Decision latency | Wall-clock time of one `policy.Admit` call, p50 and p95 per policy. This is the one wall-clock metric, and it is excluded from golden files. *M2:* the Windows wall clock moves in ~0.76 ms steps (measured 14 Dec 2026), so a single call measures 0. Every 10th cycle therefore re-runs `Admit` on the same snapshot in a batch lasting at least 2 ms (the count is calibrated once per run) and divides by the count. The decision itself comes from the first, untimed call. |
-| Recovery time (C) | From the fault injection to the new attempt's Pod being `Running` |
-| Epochs lost (C) | `lastEpoch` of the failed attempt minus `resumedFromEpoch` of the next one |
+| Recovery time (C) | *M7*, per scenario. Pod crash: end of the failed attempt to start of the next. Controller crash: exit of the manager process to the restarted manager adopting the child Job. Node loss: `docker pause` to attempt 2 seen `Running`, polled every 3 s. Time limit: not applicable, the job is not retried |
+| Epochs lost (C) | Highest epoch checkpointed when the node was paused, minus `resumedFromEpoch` of the next attempt. Work inside an unfinished epoch is always lost and is not counted |
+| Late epochs fenced (C) | *M7.* Checkpoints the lost attempt still wrote after its node came back, while the next attempt was training |
 | Duplicate Jobs (C) | The number of (AIJob, attempt) pairs with more than one child Job. Must be 0 |
-| Cross-check match (G) | The fraction of admissions where kind and the replay agree on both order and node |
+| Cross-check match (G) | The fraction of admissions where kind and the replay agree on the admission cycle, the position among that cycle's admissions, and the node |
 
 ## Output format
 
@@ -87,14 +88,23 @@ Each run writes to `bench/results/<EXP>/<YYYY-MM-DD>-<shortsha>/`:
   - seeds, trace parameters and the arrival rate
   - the hardware line: `Intel Core i5-12500H, RTX 3050 Laptop GPU (unused), 7.7 GB RAM, Windows 11 + WSL2 (Docker Desktop 29.2.0)`
 
-README tables are generated from `summary.csv` by a script, never typed by hand. Each table is labelled with its date, its run count and "simulated" or "kind".
+README tables are generated from `summary.csv` by `make tables`, never typed by hand, and a unit test fails if they differ from the newest result. Each table is labelled with its date, its command and "simulated" or "kind".
 
 ## Cross-check method (Experiment G)
 
-1. In kind, submit 50 AIJobs (`busybox sleep`, 10–60 s, 0–4 simulated GPUs, three tenants) from a trace scaled to seconds.
-2. The manager logs each admission decision as JSON (SCHEDULER_DESIGN §8). Save the log and the observed arrival and completion times.
-3. `go run ./cmd/simulate --replay events.jsonl --policy <same>` runs the same `policy.Admit`, fed with the observed arrivals and completions. Because both use the same timing, a mismatch isolates a difference in decisions rather than in timing.
-4. Report the match rate and classify every mismatch: cache lag, a kube-scheduler rejection (`PlacementRejected`), or two events in the same tick. Each mismatch class gets one explaining sentence in the README.
+1. `cmd/crosscheck` reads the idle cluster as the admission loop does and saves it (`base.json`). It then submits 50 AIJobs (`busybox sleep`, 10–60 s, 0–4 simulated GPUs, three tenants, Poisson arrivals with a 6 s mean gap).
+2. The manager logs every changed decision, every arrival in the queue and every release as JSON (SCHEDULER_DESIGN §8). The lines about these jobs are saved as `events.jsonl`, and the jobs as `jobs.json`.
+3. The replay (`simulator/replay.go`) applies the recorded arrivals and releases and calls the same `policy.Admit` at the times of the recorded cycles. Because both sides use the same timing, a mismatch is a difference in decisions, not in timing.
+4. The comparison is made twice:
+   - *free-running*: the replay keeps its own state, so one different decision can cause others;
+   - *per-decision*: after each cycle the state is set to what kind did, so each decision is judged alone.
+5. Every mismatch is listed in `mismatches.csv` with its class: another node, another order, another cycle, or never admitted. It is also marked as a race if another job arrived or released while that cycle was reading the AIJobs (the log records how long the read took, plus 100 ms for writing the log line). The log cannot say whether the cycle saw such a change; the replay assumes it did not.
+
+`go run ./cmd/crosscheck -replay bench/results/G/<run>` repeats the comparison from the saved files without a cluster.
+
+**What the first run found (15 Dec 2026).** Only 42 of 50 decisions matched. The manager stamped each cycle after it had read the cluster (up to 0.3 s later), so releases that arrived during the read were logged as if the cycle had seen them. The cycle's time is now taken before the first read. The first run is kept in `bench/results/G/2026-12-15-4a0645e-before-fix`.
+
+What this can and cannot show: it checks that the snapshot the controller builds from Kubernetes objects leads to the same decisions as the simulator's own bookkeeping. It does not check that simulated *durations* or arrival patterns are realistic.
 
 ## Reporting rules
 

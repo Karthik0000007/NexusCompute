@@ -1,0 +1,18 @@
+# A longer training job for the worker-failure demo (hack/record_demo.py):
+# enough epochs to stop its node in the middle.
+apiVersion: compute.karthik0000007.github.io/v1alpha1
+kind: AIJob
+metadata:
+  name: train-demo
+  namespace: tenant-research-a
+spec:
+  workloadType: Training
+  image: nexus-train:dev
+  command: ["python", "train.py"]
+  env:
+  - {name: EPOCHS, value: "10"}
+  - {name: THREADS, value: "1"}
+  resources: {cpu: "1", memory: 1Gi, accelerator: {kind: simulated, count: 1}}
+  checkpoint: {enabled: true}
+  scheduling: {maxRetries: 3}
+  experiment: {name: node-loss-demo, model: small-cnn, dataset: cifar10-subset-5k}
